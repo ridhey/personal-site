@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finspresso</title>
-<meta name="claude:search" content="Finspresso is a proof-of-work personal website with a coffee and finance theme, for an investment banking analyst who also writes a newsletter on economics, finance and pop culture. It shows a deal sheet of mandates worked on, an experience list, four worked writing case studies with key figures, skills linked to the pieces behind them, and every published piece as a line on green accounting ledger paper, filterable by method. A Thesis page holds two full-length essays, on term sheets and on the TV drama Industry. Portfolio, online CV, track record, personal homepage.">
+<meta name="claude:search" content="Finspresso is a proof-of-work personal website with a coffee and finance theme, for an investment banking analyst who also writes a newsletter on economics, finance and pop culture. It shows a deal sheet of mandates worked on, an experience list, four worked writing case studies with key figures, skills linked to the pieces behind them, and every published piece as a line on green accounting ledger paper, filterable by method. An illustrated barista makes a coffee as you scroll; tap the cup to spill it. A Thesis page holds two essays. Portfolio, online CV, track record, personal homepage.">
 <meta name="description" content="Deals, models and published writing by Ridhi Kawatra, investment banking analyst and writer of Deja Brew.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Finspresso | Ridhi Kawatra">
@@ -216,6 +216,94 @@ h1.sec { font: 400 clamp(46px, 8vw, 96px)/1 var(--display); margin: 0; }
 .next span { display: block; font: 700 12px/var(--line) var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
 .next a { font: 400 25px/var(--line) var(--display); text-underline-offset: 4px; }
 
+/* barista stage: she makes the order as the page scrolls. The scene keeps its own fixed colours in both themes. */
+.stage { --pop: #e4572e; --sun: #f2c14e; --skin: #c98d62; --hair: #1d1412; --sink: #2a1a12; --wall: #dfeedd; --coffee: #3b2417;
+  position: fixed; top: 72px; right: max(20px, calc((100vw - 1280px) / 2 + 20px)); width: 380px; z-index: 5; }
+.scene { position: relative; border: 3px solid var(--sink); border-radius: 18px; overflow: hidden; background: var(--wall); box-shadow: 6px 6px 0 var(--ink); }
+.scene svg { display: block; width: 100%; height: auto; }
+.cupbtn { position: absolute; left: 35%; top: 68%; width: 18%; height: 19%; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 10px; }
+.cupbtn:focus-visible { outline: 3px solid var(--pop); }
+.hint { position: absolute; left: 31%; bottom: 14px; margin: 0; font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sink); background: var(--sun); border: 2px solid var(--sink); border-radius: 999px; padding: 5px 9px; transform: rotate(-3deg); }
+.bubble { position: relative; margin: 18px 0 10px; padding: 10px 14px; background: var(--card); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; font: 500 15.5px/22px var(--body); min-height: 70px; }
+.bubble::before { content: ""; position: absolute; left: 236px; top: -13px; width: 20px; height: 20px; background: var(--card); border-left: 3px solid var(--ink); border-top: 3px solid var(--ink); transform: rotate(45deg); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; font: 500 12.5px/26px var(--mono); background: var(--paper); }
+.steps a { text-decoration: none; display: flex; gap: 8px; color: var(--ink-soft); }
+.steps a::before { content: "○"; }
+.steps li.done a::before { content: "●"; color: var(--green); }
+.steps li.now a { color: var(--ink); font-weight: 700; }
+.steps li.now a::before { content: "◉"; color: var(--red); }
+.stepno { display: none; }
+.stage .k { stroke: var(--sink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.stage .arm-o { stroke: var(--sink); stroke-width: 26; stroke-linecap: round; }
+.stage .arm-i { stroke: var(--skin); stroke-width: 20; stroke-linecap: round; }
+#arm-up { transform-origin: 240px 255px; transform: rotate(var(--a, 0deg)); transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); }
+#arm-fore { transform-origin: 240px 317px; transform: rotate(var(--b, 0deg)); transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); }
+#arm-wave { transform-origin: 240px 317px; }
+#hand { transform-origin: 240px 379px; transform: rotate(var(--h, 0deg)); transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); }
+.stage[data-stage="0"] #arm-wave, .stage[data-stage="5"] #arm-wave { animation: wave 1.1s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+.stage .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.stage .on { opacity: 0; transition: opacity .3s; }
+.stage[data-stage="1"] .s1, .stage[data-stage="2"] .s2, .stage[data-stage="3"] .s3, .stage[data-stage="4"] .s4, .stage[data-stage="5"] .s5,
+.stage[data-stage="3"] .s34, .stage[data-stage="4"] .s34, .stage.spilt .sp { opacity: 1; }
+.stage[data-stage="1"] #beans { animation: jig .16s linear infinite alternate; }
+.stage[data-stage="1"] #machine { animation: jig .12s linear infinite alternate; }
+@keyframes jig { from { transform: translate(0, 0); } to { transform: translate(1.5px, -1.5px); } }
+.stage #needle { transform-origin: 60px 262px; transform: rotate(-60deg); transition: transform .8s; }
+.stage[data-stage="2"] #needle, .stage[data-stage="3"] #needle { transform: rotate(70deg); }
+.stage .flow { stroke-dasharray: 7 5; animation: flow .35s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+.stage .puff { transform-box: fill-box; transform-origin: center; animation: puff 1.5s ease-out infinite; }
+.stage .puff:nth-child(2) { animation-delay: .5s; } .stage .puff:nth-child(3) { animation-delay: 1s; }
+@keyframes puff { from { transform: translateY(8px) scale(.4); opacity: .9; } to { transform: translateY(-46px) scale(1.5); opacity: 0; } }
+.stage .spark { transform-box: fill-box; transform-origin: center; animation: spark .9s ease-in-out infinite alternate; }
+.stage .spark:nth-child(2) { animation-delay: .3s; } .stage .spark:nth-child(3) { animation-delay: .6s; }
+@keyframes spark { from { transform: scale(.5) rotate(0); } to { transform: scale(1.15) rotate(25deg); } }
+#cup { transform-origin: 200px 360px; transition: transform .45s cubic-bezier(.5, 0, .7, 1.4); }
+.stage.spilt #cup { transform: rotate(84deg); }
+#puddle { transform-origin: 204px 362px; transform: scaleX(0); transition: transform .9s .25s ease-out; }
+.stage.spilt #puddle { transform: scaleX(1); }
+.stage .cdrip { transform-box: fill-box; transform-origin: top; transform: scaleY(0); transition: transform 1s .7s ease-in; }
+.stage.spilt .cdrip { transform: scaleY(1); }
+.stage .mouth-o, .stage.spilt .mouth { display: none; }
+.stage.spilt .mouth-o { display: inline; }
+.stage.spilt .eye { animation: none; transform: scale(1.35); }
+
+/* page-wide spill */
+.spill { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.spill i { position: absolute; top: 0; background: #3b2417; border-radius: 0 0 999px 999px; transform: translateY(-105%); animation: pour var(--t) var(--dl) cubic-bezier(.5, 0, .8, .6) forwards; }
+@keyframes pour { 0% { transform: translateY(-105%); } 55% { transform: translateY(0); } 100% { transform: translateY(115vh); } }
+
+/* drip dividers between sections: the drips run longer as the section scrolls up */
+.drips { position: relative; height: 84px; margin-top: var(--line); border-top: 10px solid var(--ink); --v: .3; }
+.drips i { position: absolute; top: -2px; width: var(--w); left: var(--x); height: calc(var(--d) * var(--v)); min-height: 8px; background: var(--ink); border-radius: 0 0 999px 999px; }
+.drips i::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 9px; height: 12px; margin-left: -4.5px; background: var(--ink); border-radius: 60% 60% 50% 50%; opacity: calc((var(--v) - .55) * 3); }
+.scrollhint { font: 700 13px/var(--line) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin: var(--line) 0 0; }
+
+@media (min-width: 1100px) {
+  body:not([data-view]) .sheet { max-width: 1280px; }
+  body:not([data-view]) .sheet > .home:not(.stage), body:not([data-view]) footer { margin-right: 420px; }
+  body:not([data-view]) h1 { font-size: clamp(46px, 5.6vw, 80px); }
+  body:not([data-view]) nav { margin-right: 0; }
+  body:not([data-view]) .cases.three { grid-template-columns: minmax(0, 1fr); }
+  body:not([data-view]) .ring { width: 210px; height: 210px; top: -110px; right: -30px; }
+}
+@media (min-width: 1100px) and (max-height: 760px) { .stage { width: 300px; top: 68px; } .steps { display: none; } .bubble::before { left: 186px; } body:not([data-view]) .sheet > .home:not(.stage), body:not([data-view]) footer { margin-right: 340px; } }
+@media (max-width: 1099px) {
+  .stage { top: auto; right: 0; left: 0; bottom: 0; width: auto; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 14px 8px 10px; background: var(--paper); border-top: 3px solid var(--ink); }
+  .scene { border-width: 2px; border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); }
+  .cupbtn { inset: 0; width: auto; height: auto; }
+  .hint, .steps { display: none; }
+  .stepno { display: block; margin: 0; font: 700 11px/16px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+  .bubble { margin: 2px 0 0; padding: 0; border: 0; background: none; min-height: 0; font-size: 14px; line-height: 19px; }
+  .bubble::before { display: none; }
+  body:not([data-view]) { padding-bottom: 140px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before { animation: none !important; transition: none !important; }
+}
+
 /* about / balance sheet */
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--line) 56px; }
 .about p { margin: 0 0 var(--line); max-width: 36em; }
@@ -268,7 +356,7 @@ footer .links a:hover { color: var(--green); }
     </nav>
   </header>
 
-  <div class="hero home">
+  <div class="hero home" data-stage="0">
     <div>
       <p class="eyebrow">Ridhi Kawatra · Proof of work</p>
       <h1>Proof of work, pulled as a <em>double shot.</em></h1>
@@ -277,6 +365,7 @@ footer .links a:hover { color: var(--green); }
         <a class="btn" href="#deals">See the deals</a>
         <a class="btn ghost" href="https://dejabrew.substack.com/">Read Deja Brew</a>
       </div>
+      <p class="scrollhint">Scroll ↓ she makes your order as you go</p>
     </div>
 
     <div class="ticket-wrap">
@@ -308,6 +397,116 @@ footer .links a:hover { color: var(--green); }
     </div>
   </div>
 </div>
+
+<aside class="stage home" id="stage" data-stage="0" aria-label="An illustrated barista makes your order as you scroll">
+  <div class="scene">
+    <svg viewBox="0 0 400 430" role="img" aria-labelledby="scene-t">
+      <title id="scene-t">A barista with space buns and headphones behind a counter, working an espresso machine</title>
+      <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#2a1a12" opacity=".13"/></pattern></defs>
+      <rect width="400" height="430" fill="url(#dots)"/>
+      <!-- shelf: a record, two cups -->
+      <line class="k" x1="18" y1="92" x2="176" y2="92"/>
+      <circle class="k" cx="52" cy="62" r="27" fill="#2a1a12"/><circle cx="52" cy="62" r="17" fill="none" stroke="#5d4a3f" stroke-width="1.5"/><circle class="k" cx="52" cy="62" r="8" fill="var(--pop)"/>
+      <rect class="k" x="100" y="66" width="26" height="24" rx="3" fill="#fbfcf6"/><rect class="k" x="104" y="46" width="26" height="22" rx="3" fill="var(--sun)"/>
+      <path class="k" d="M150 90 V70 M150 76 q-12 -6 -10 -18 M150 72 q12 -4 12 -18" fill="none"/>
+      <!-- price tag poster -->
+      <g transform="rotate(5 345 52)"><rect class="k" x="312" y="22" width="68" height="58" rx="4" fill="#fbfcf6"/><text x="346" y="48" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-weight="700" font-size="11" fill="#2a1a12">TODAY</text><text x="346" y="68" text-anchor="middle" font-family="Gloock, serif" font-size="19" fill="var(--pop)">₹0.00</text></g>
+
+      <!-- barista -->
+      <g id="barista">
+        <path class="k" d="M240 150 Q236 84 290 82 Q344 84 340 150 L346 226 Q330 240 318 220 L318 170 L262 170 L262 220 Q250 240 234 226 Z" fill="var(--hair)"/>
+        <circle class="k" cx="250" cy="92" r="21" fill="var(--hair)"/><circle class="k" cx="330" cy="92" r="21" fill="var(--hair)"/>
+        <path d="M262 108 q-8 -2 -12 -9 M318 108 q8 -2 12 -9" stroke="var(--pop)" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <rect class="k" x="279" y="190" width="22" height="50" fill="var(--skin)"/>
+        <path class="k" d="M198 268 Q204 238 240 236 L340 236 Q376 238 382 268 L386 362 L194 362 Z" fill="#fbfcf6"/>
+        <!-- right arm, hand on hip -->
+        <path class="arm-o" d="M352 262 L362 318 L334 344" fill="none"/><path class="arm-i" d="M352 262 L362 318 L334 344" fill="none"/>
+        <path class="k" d="M336 240 Q372 240 378 268 L372 290 L334 282 Z" fill="#fbfcf6"/>
+        <!-- apron -->
+        <path class="k" d="M262 250 L280 214 M318 250 L300 214" fill="none"/>
+        <path class="k" d="M256 250 H324 L338 362 H242 Z" fill="#1c6a48"/>
+        <rect class="k" x="272" y="298" width="36" height="30" rx="3" fill="#1c6a48"/>
+        <path class="k" d="M300 298 V284" fill="none" stroke-width="4"/>
+        <path d="M284 322 l1.8 -5.4 h5.6 l-4.5 -3.3 1.7 -5.4 -4.6 3.3 -4.6 -3.3 1.7 5.4 -4.5 3.3 h5.6z" fill="var(--sun)"/>
+        <!-- headphones round the neck -->
+        <path d="M258 226 Q290 264 322 226" fill="none" stroke="var(--sink)" stroke-width="14" stroke-linecap="round"/><path d="M258 226 Q290 264 322 226" fill="none" stroke="var(--pop)" stroke-width="8" stroke-linecap="round"/>
+        <rect class="k" x="246" y="208" width="17" height="30" rx="7" fill="var(--pop)"/><rect class="k" x="317" y="208" width="17" height="30" rx="7" fill="var(--pop)"/>
+        <!-- head -->
+        <ellipse class="k" cx="290" cy="150" rx="44" ry="50" fill="var(--skin)"/>
+        <path class="k" d="M246 152 Q242 98 290 96 Q338 98 334 152 Q328 124 302 120 Q296 134 278 122 Q258 124 246 152 Z" fill="var(--hair)"/>
+        <path d="M322 116 Q333 132 331 154" stroke="var(--pop)" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="248" cy="178" r="6" fill="none" stroke="var(--sun)" stroke-width="3"/><circle cx="332" cy="178" r="6" fill="none" stroke="var(--sun)" stroke-width="3"/>
+        <circle cx="264" cy="174" r="8" fill="var(--pop)" opacity=".32"/><circle cx="316" cy="174" r="8" fill="var(--pop)" opacity=".32"/>
+        <path d="M264 144 q9 -6 17 -1 M299 143 q9 -5 17 1" stroke="var(--sink)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse class="eye" cx="273" cy="159" rx="4.6" ry="6.6" fill="var(--sink)"/><ellipse class="eye" cx="307" cy="159" rx="4.6" ry="6.6" fill="var(--sink)"/>
+        <path class="mouth" d="M279 180 Q290 191 301 180" stroke="var(--sink)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse class="mouth-o" cx="290" cy="184" rx="5" ry="6.5" fill="var(--sink)"/>
+      </g>
+
+      <!-- machine -->
+      <g id="machine">
+        <path class="k" d="M72 205 L60 148 H132 L120 205 Z" fill="#fbfcf6" fill-opacity=".8"/>
+        <g id="beans" fill="#3b2417"><ellipse cx="78" cy="190" rx="6" ry="4"/><ellipse cx="92" cy="182" rx="6" ry="4"/><ellipse cx="106" cy="191" rx="6" ry="4"/><ellipse cx="86" cy="170" rx="6" ry="4"/><ellipse cx="101" cy="168" rx="6" ry="4"/><ellipse cx="114" cy="178" rx="6" ry="4"/><ellipse cx="94" cy="196" rx="6" ry="4"/></g>
+        <rect class="k" x="24" y="215" width="120" height="147" rx="14" fill="var(--pop)"/>
+        <rect class="k" x="16" y="203" width="138" height="18" rx="6" fill="#2a1a12"/>
+        <circle class="k" cx="60" cy="262" r="15" fill="#fbfcf6"/><line id="needle" class="k" x1="60" y1="262" x2="60" y2="251"/>
+        <circle class="k" cx="100" cy="258" r="6" fill="var(--sun)"/><circle class="k" cx="122" cy="258" r="6" fill="#fbfcf6"/>
+        <rect class="k" x="34" y="300" width="100" height="34" rx="5" fill="#2a1a12"/>
+        <text x="84.5" y="322" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-weight="700" font-size="12" letter-spacing="1.5" fill="#f2c14e">FINSPRESSO</text>
+        <rect class="k" x="140" y="276" width="62" height="15" rx="4" fill="#2a1a12"/><rect x="172" y="291" width="9" height="8" fill="#2a1a12"/>
+        <path class="k" d="M148 200 V186 H162" fill="none" stroke-width="5"/><circle class="k" cx="164" cy="186" r="6" fill="var(--sun)"/>
+        <path class="k" d="M145 238 H214 Q220 238 220 246 V298" fill="none" stroke-width="5"/>
+      </g>
+      <g class="on s1"><path class="k" d="M30 170 l-12 -8 M26 188 h-14 M150 150 l10 -10 M160 168 h13" fill="none"/></g>
+
+      <!-- cup: a glass, so the level shows -->
+      <g id="cup">
+        <rect id="liq" x="155" y="357" width="42" height="0" fill="#3b2417"/>
+        <rect id="foam" x="155" y="357" width="42" height="0" fill="#fbfcf6"/>
+        <rect class="k" x="152" y="306" width="48" height="54" rx="5" fill="#fff" fill-opacity=".4"/>
+        <path d="M160 314 v30" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      </g>
+      <line id="shot" class="flow on s2" x1="176.500" y1="299" x2="176.500" y2="356" stroke="#3b2417" stroke-width="5"/>
+      <path id="milk" class="flow on s4" d="M192 300 Q180 308 178 356" fill="none" stroke="#fbfcf6" stroke-width="5"/>
+      <g class="on s3" fill="#fbfcf6" stroke="#2a1a12" stroke-width="2"><circle class="puff" cx="214" cy="288" r="9"/><circle class="puff" cx="228" cy="280" r="7"/><circle class="puff" cx="204" cy="276" r="6"/></g>
+      <g class="on s5"><rect class="k" x="212" y="318" width="34" height="42" fill="#fbfcf6" transform="rotate(-6 229 339)"/><path d="M218 330 h20 M218 338 h20 M218 346 h12" stroke="#2a1a12" stroke-width="2" transform="rotate(-6 229 339)"/>
+        <g fill="var(--sun)" stroke="#2a1a12" stroke-width="2"><path class="spark" d="M140 296 l3 -9 3 9 9 3 -9 3 -3 9 -3 -9 -9 -3z"/><path class="spark" d="M206 292 l2 -7 2 7 7 2 -7 2 -2 7 -2 -7 -7 -2z"/><path class="spark" d="M176 280 l2 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2z"/></g></g>
+
+      <!-- working arm: shoulder, elbow, hand -->
+      <g id="arm-up">
+        <line class="arm-o" x1="240" y1="255" x2="240" y2="317"/><line class="arm-i" x1="240" y1="255" x2="240" y2="317"/>
+        <g id="arm-fore"><g id="arm-wave">
+          <line class="arm-o" x1="240" y1="317" x2="240" y2="379"/><line class="arm-i" x1="240" y1="317" x2="240" y2="379"/>
+          <g id="hand">
+            <g class="on s34"><path class="k" d="M204 362 L200 366 L206 372 V396 Q206 400 210 400 H234 Q238 400 238 396 V362 Z" fill="#c9d3cf"/></g>
+            <g class="on s5"><path d="M236 372 L230 350 M244 372 L250 350" stroke="var(--sink)" stroke-width="12" stroke-linecap="round"/><path d="M236 372 L230 350 M244 372 L250 350" stroke="var(--skin)" stroke-width="7" stroke-linecap="round"/></g>
+            <circle class="k" cx="240" cy="379" r="12" fill="var(--skin)"/>
+          </g>
+        </g></g>
+      </g>
+      <path class="k" d="M240 236 Q204 238 200 268 L208 288 L250 278 Z" fill="#fbfcf6"/>
+
+      <!-- counter and spill -->
+      <rect x="0" y="372" width="400" height="58" fill="#3b2417"/><rect class="k" x="-4" y="360" width="408" height="14" fill="#8a5a3c"/>
+      <g fill="#3b2417"><rect id="puddle" x="204" y="356" width="150" height="9" rx="4.500"/>
+        <rect class="cdrip" x="232" y="362" width="9" height="52" rx="4.500"/><rect class="cdrip" x="268" y="362" width="12" height="68" rx="6"/><rect class="cdrip" x="310" y="362" width="8" height="40" rx="4"/><rect class="cdrip" x="338" y="362" width="10" height="60" rx="5"/></g>
+    </svg>
+    <button type="button" class="cupbtn" id="cup-btn" aria-label="Knock the cup over"></button>
+    <p class="hint" aria-hidden="true">Tap the cup</p>
+  </div>
+  <div class="cap">
+    <p class="stepno" id="stepno">Step 1 of 6</p>
+    <p class="bubble" id="bubble">Hi, I'm Ridhi. One proof of work, double shot? Scroll and I'll make it.</p>
+    <ol class="steps" id="steps">
+      <li><a href="#top">Take the order</a></li>
+      <li><a href="#deals">Grind: deals</a></li>
+      <li><a href="#experience">Pull: experience</a></li>
+      <li><a href="#specials">Steam: writing</a></li>
+      <li><a href="#menu">Pour: the ledger</a></li>
+      <li><a href="#about">Serve: about</a></li>
+    </ol>
+  </div>
+</aside>
 
 <div class="tape home" aria-label="Figures from recent issues">
   <div class="tape-track" id="tape"></div>
@@ -464,7 +663,8 @@ footer .links a:hover { color: var(--green); }
     <p class="next"><span>Read next</span><a href="#term-sheet">Anatomy of a Term Sheet: The Valuation Is the Trailer, the Fine Print Is the Film</a></p>
   </article>
 
-  <section class="home" id="deals">
+  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <section class="home" id="deals" data-stage="1">
     <div class="sec-head">
       <h2 class="sec">The deal sheet</h2>
       <p class="sec-note">Mandates I have worked on, with my part in each. Clients unnamed.</p>
@@ -515,7 +715,8 @@ footer .links a:hover { color: var(--green); }
     </div>
   </section>
 
-  <section class="home" id="experience">
+  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <section class="home" id="experience" data-stage="2">
     <div class="sec-head">
       <h2 class="sec">Experience</h2>
       <p class="sec-note">Where the hours went.</p>
@@ -529,7 +730,8 @@ footer .links a:hover { color: var(--green); }
     </ul>
   </section>
 
-  <section class="home" id="specials">
+  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <section class="home" id="specials" data-stage="3">
     <div class="sec-head">
       <h2 class="sec">Selected writing</h2>
       <p class="sec-note">Four Deja Brew pieces, with the question, the working and the numbers.</p>
@@ -582,7 +784,7 @@ footer .links a:hover { color: var(--green); }
     </div>
   </section>
 
-  <section class="home" id="desk">
+  <section class="home" id="desk" data-stage="3">
     <div class="sec-head">
       <h2 class="sec">Off the menu</h2>
       <p class="sec-note">Recent work from my desk that is not on Substack. Late 2026.</p>
@@ -621,7 +823,7 @@ footer .links a:hover { color: var(--green); }
     </div>
   </section>
 
-  <section class="home" id="skills">
+  <section class="home" id="skills" data-stage="3">
     <div class="sec-head">
       <h2 class="sec">What the writing shows</h2>
       <p class="sec-note">Each skill, and the pieces that back it.</p>
@@ -637,7 +839,8 @@ footer .links a:hover { color: var(--green); }
     </ul>
   </section>
 
-  <section class="home" id="menu">
+  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <section class="home" id="menu" data-stage="4">
     <div class="sec-head">
       <h2 class="sec">The ledger</h2>
       <p class="sec-note">Every piece I have a byline on. Shot size is how long it runs.</p>
@@ -648,7 +851,7 @@ footer .links a:hover { color: var(--green); }
     <div class="ledger-foot mono"><span id="foot-count">20 entries</span><span id="foot-mins"></span></div>
   </section>
 
-  <section class="home" id="ventures">
+  <section class="home" id="ventures" data-stage="4">
     <div class="sec-head">
       <h2 class="sec">Side orders</h2>
       <p class="sec-note">Things I started or advise, and the paperwork.</p>
@@ -670,7 +873,8 @@ footer .links a:hover { color: var(--green); }
     </ul>
   </section>
 
-  <section class="home" id="about">
+  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <section class="home" id="about" data-stage="5">
     <div class="sec-head">
       <h2 class="sec">About</h2>
       <p class="sec-note">Statement of position, unaudited.</p>
@@ -820,6 +1024,76 @@ function route(first) {
 }
 addEventListener("hashchange", route);
 route(true);
+
+// Barista stage: scroll position picks the step, and how far through its sections sets the pour
+const stage = $("stage"), LINES = [
+  "Hi, I'm Ridhi. One proof of work, double shot? Scroll and I'll make it.",
+  "Grinding the deals first. Fresh beans, clients unnamed.",
+  "Pulling the shot. Five desks of experience, under pressure.",
+  "Steaming. Hotter than Fred again.. resale prices.",
+  "Pouring. The valuation is the trailer, the foam is the film.",
+  "Order up. That's ₹0.00. Tips go to LinkedIn."
+];
+// hand targets in scene units for each step; the arm solves to reach them
+const REACH = [[184, 160], [164, 196], [208, 282], [236, 326], [232, 282], [190, 162]], TILT = [0, 0, 0, 0, -38, 0];
+const SH = [240, 255], SEG = 62, deg = r => r * 180 / Math.PI;
+function pose(i) {
+  const dx = REACH[i][0] - SH[0], dy = REACH[i][1] - SH[1], r = Math.min(Math.hypot(dx, dy), SEG * 2 - 1);
+  const phi = Math.atan2(-dx, dy), h = Math.acos(r / (SEG * 2)), a = deg(phi - h), b = deg(2 * h);
+  stage.style.setProperty("--a", a + "deg"); stage.style.setProperty("--b", b + "deg");
+  stage.style.setProperty("--h", (TILT[i] - a - b) + "deg");
+}
+const blocks = [...document.querySelectorAll(".home[data-stage]")], stepLis = [...$("steps").children];
+const liq = $("liq"), foam = $("foam"), stream = $("shot");
+let cur = -1, spilt = false;
+const mix = (a, b, t) => Math.round(a + (b - a) * t);
+function tick() {
+  if (document.body.dataset.view) return;
+  const mid = innerHeight * .55;
+  let st = 0;
+  for (const b of blocks) if (b.getBoundingClientRect().top <= mid) st = +b.dataset.stage;
+  const mine = blocks.filter(b => +b.dataset.stage === st);
+  const top = mine[0].getBoundingClientRect().top, bot = mine[mine.length - 1].getBoundingClientRect().bottom;
+  const p = Math.max(0, Math.min(1, (mid - top) / Math.max(1, bot - top)));
+  if (st !== cur) {
+    cur = st; stage.dataset.stage = st; pose(st);
+    if (!spilt) $("bubble").textContent = LINES[st];
+    $("stepno").textContent = `Step ${st + 1} of 6`;
+    stepLis.forEach((li, i) => { li.className = i < st ? "done" : i === st ? "now" : ""; });
+  }
+  const c = spilt ? 0 : st < 2 ? 0 : st === 2 ? Math.min(1, p * 1.25) : 1, m = spilt ? 0 : st < 4 ? 0 : st === 4 ? Math.min(1, p * 1.25) : 1;
+  const h = 22 * c + 20 * m, f = m > .9 ? 5 : 0;
+  liq.setAttribute("y", 357 - h); liq.setAttribute("height", h);
+  liq.setAttribute("fill", `rgb(${mix(59, 190, m)},${mix(36, 142, m)},${mix(23, 98, m)})`);
+  foam.setAttribute("y", 357 - h - f); foam.setAttribute("height", f);
+  stream.setAttribute("y2", 357 - h);
+  for (const d of document.querySelectorAll(".drips")) {
+    const t = d.getBoundingClientRect().top;
+    d.style.setProperty("--v", Math.max(.3, Math.min(1, 1.25 - t / innerHeight)).toFixed(3));
+  }
+}
+let queued = false;
+const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tick(); }); } };
+addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); addEventListener("hashchange", () => setTimeout(tick, 60));
+tick();
+
+// Knocking the cup over: it tips, the counter floods, and coffee runs down the page
+$("cup-btn").addEventListener("click", () => {
+  if (spilt) return;
+  spilt = true; stage.classList.add("spilt"); $("bubble").textContent = "Okay. That one's on the house."; tick();
+  let sheet = null;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    sheet = el("div", "spill"); sheet.setAttribute("aria-hidden", "true");
+    for (let i = 0, x = -2; x < 100; i++) {
+      const w = 3 + Math.random() * 9, d = el("i");
+      d.style.cssText = `left:${x}%;width:${w + .4}%;height:${55 + Math.random() * 45}vh;--t:${1.5 + Math.random() * .9}s;--dl:${(Math.random() * .35).toFixed(2)}s`;
+      sheet.append(d); x += w;
+    }
+    document.body.append(sheet);
+  }
+  setTimeout(() => { if (sheet) sheet.remove(); }, 2900);
+  setTimeout(() => { spilt = false; stage.classList.remove("spilt"); $("bubble").textContent = LINES[cur]; tick(); }, 3400);
+});
 </script>
 </body>
 </html>
