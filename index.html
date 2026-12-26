@@ -288,6 +288,16 @@ h1.sec { font: 400 clamp(46px, 8vw, 96px)/1 var(--display); margin: 0; }
 .drips svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .drips .body { fill: var(--ink); }
 .drips .shine { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round; opacity: .3; }
+/* text on scroll: --p runs 0 to 1 as a block rises up the screen; --i is a word's place in its block. Set by script, so text is plain without it */
+.tx { --p: 1; }
+.tx .w { opacity: clamp(.12, calc((var(--p) * 1.4 - var(--i)) / .4), 1); }
+.tx-head { transform-origin: 0 0; transform: translateY(calc((1 - var(--p)) * 54px)) scaleY(calc(1 + (1 - var(--p)) * .5)); }
+.tx-soak { transform: translateY(calc((1 - var(--p)) * 26px)); }
+.tx-slide { transform: translateX(calc((1 - var(--p)) * -44px)); opacity: calc(.12 + var(--p) * .88); }
+.ticket .tx-slide { transform: translateX(calc((1 - var(--p)) * -14px)); }
+.tx-melt { --o: 0; }
+.tx-melt .m { position: relative; display: inline-block; transform-origin: 50% 0; transform: translateY(calc(var(--o) * var(--f) * -1px)); }
+@media print { .tx, .tx .w { opacity: 1 !important; transform: none !important; } }
 .scrollhint { font: 700 13px/var(--line) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: var(--line) 0 0; }
 
 @media (min-width: 1100px) {
@@ -1221,6 +1231,75 @@ $("cup-btn").addEventListener("click", () => {
   const c = $("cup").getBoundingClientRect();
   splash(c.left + c.width / 2, c.top + c.height / 3, reset);
 });
+
+// Text on scroll. Headings pour in, paragraphs soak in word by word, labels and rows slide in; the headline pulls apart on the way out
+const TEXT = [
+  ["head", ".home h2, .home h3, .home .sk, .entry .title, .view h1, .view h3, .prose h2, footer h2, .next a"],
+  ["soak", ".lede, .case p, .how, .entry .sub, .about p, .prose p, .prose li, .prose td, .sec-note, .fine"],
+  ["slide", ".case .cat, .figs li, .skills .role, .skills .when, .skills .ev, .entry .cat, .entry .with, .entry .date, .entry .shot, .entry .mins, .bs h3, .bs .row, .creds li, .ticket .row, .eyebrow, footer .links a, .scrollhint, .ledger-foot"]
+];
+const live = new Set(), melt = document.querySelector(".hero h1");
+let textOn = false, firstLook = true;
+function splitWords(block) {
+  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), nodes = [], words = [];
+  while (walk.nextNode()) if (walk.currentNode.data.trim()) nodes.push(walk.currentNode);
+  for (const n of nodes) {
+    const f = document.createDocumentFragment();
+    for (const part of n.data.split(/(\s+)/)) if (part.trim()) { const w = el("span", "w", part); words.push(w); f.append(w); } else if (part) f.append(part);
+    n.replaceWith(f);
+  }
+  words.forEach((w, i) => w.style.setProperty("--i", (i / words.length).toFixed(3)));
+}
+function aim(b) {
+  const r = b.getBoundingClientRect(), bar = innerWidth < 1100 ? stage.offsetHeight : 0, h = innerHeight - bar;
+  if (r.top + scrollY < innerHeight) return b.closest(".hero") ? Math.max(0, Math.min(1, r.bottom / Math.min(h * .22, r.bottom + scrollY))) : 1;   // opening screen: plays in on load, drains as it leaves
+  const left = document.documentElement.scrollHeight - innerHeight - scrollY;   // text at the very end still has to finish
+  return Math.max(0, Math.min(1, Math.max((h * .97 - r.top) / (h * .3 + Math.min(r.height, h * .4)), 1 - left / (h * .35))));
+}
+const textEyes = new IntersectionObserver(es => {
+  for (const e of es) {
+    const b = e.target;
+    if (e.isIntersecting) {
+      if (b.tx !== "slide" && !b.cut) { b.cut = true; splitWords(b); }
+      if (firstLook && scrollY > 0) { b.p = aim(b); b.style.setProperty("--p", b.p.toFixed(3)); }
+      live.add(b);
+    } else live.delete(b);
+  }
+  firstLook = false; wakeText();
+}, { rootMargin: "80px 0px" });
+function textFrame() {
+  let moving = false;
+  const next = [...live].map(b => [b, aim(b)]);          // read everything first, then write
+  for (const [b, goal] of next) {
+    const was = b.p; b.p += (goal - b.p) * .16;
+    if (Math.abs(goal - b.p) < .004) b.p = goal; else moving = true;
+    if (b.p !== was) b.style.setProperty("--p", b.p.toFixed(3));
+  }
+  if (moving) requestAnimationFrame(textFrame); else textOn = false;
+}
+function wakeText() { if (!textOn && live.size) { textOn = true; requestAnimationFrame(textFrame); } }
+function scanText(root) {
+  for (const [kind, sel] of TEXT) for (const b of root.querySelectorAll(sel)) {
+    if (b.tx) continue;
+    b.tx = kind; b.p = 0; b.classList.add("tx", "tx-" + kind); b.style.setProperty("--p", 0); textEyes.observe(b);
+  }
+}
+if (!calm.matches) {
+  scanText(document);
+  addEventListener("scroll", () => { wakeText(); if (scrollY < innerHeight * 1.2) melt.style.setProperty("--o", (scrollY / innerHeight).toFixed(3)); }, { passive: true });
+  addEventListener("resize", wakeText);
+  filters.addEventListener("click", () => { live.forEach(b => b.isConnected || live.delete(b)); scanText(ledger); });
+  // headline: each word leaves at its own speed, earlier words fastest, so they never run into each other
+  const units = [];
+  for (const n of [...melt.childNodes]) {
+    if (n.nodeType === 1) { units.push(n); continue; }
+    const f = document.createDocumentFragment();
+    for (const part of n.data.split(/(\s+)/)) if (part.trim()) { const w = el("span", "", part); units.push(w); f.append(w); } else if (part) f.append(part);
+    n.replaceWith(f);
+  }
+  units.forEach((u, i) => { u.classList.add("m"); u.style.setProperty("--f", (units.length - 1 - i) * 34); });
+  melt.classList.add("tx-melt");
+}
 </script>
 </body>
 </html>
