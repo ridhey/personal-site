@@ -278,15 +278,16 @@ h1.sec { font: 400 clamp(46px, 8vw, 96px)/1 var(--display); margin: 0; }
 .stage.spilt .mouth-o { display: inline; }
 .stage.spilt .eye { animation: none; transform: scale(1.35); }
 
-/* page-wide spill */
-.spill { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
-.spill i { position: absolute; top: 0; background: var(--espresso); border-radius: 0 0 999px 999px; transform: translateY(-105%); animation: pour var(--t) var(--dl) cubic-bezier(.5, 0, .8, .6) forwards; }
-@keyframes pour { 0% { transform: translateY(-105%); } 55% { transform: translateY(0); } 100% { transform: translateY(115vh); } }
+/* page-wide spill: drawn on a canvas, see splash() */
+.spill { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
+.stage.spilt .scene { animation: jolt .5s cubic-bezier(.3, 0, .3, 1); }
+@keyframes jolt { 0%, 100% { transform: none; } 15% { transform: translate(-9px, 5px) rotate(-2deg); } 35% { transform: translate(8px, -4px) rotate(1.6deg); } 55% { transform: translate(-5px, 3px) rotate(-.9deg); } 75% { transform: translate(3px, -1px) rotate(.4deg); } }
 
-/* drip dividers between sections: the drips run longer as the section scrolls up */
-.drips { position: relative; height: 84px; margin-top: var(--line); border-top: 10px solid var(--ink); --v: .3; }
-.drips i { position: absolute; top: -2px; width: var(--w); left: var(--x); height: calc(var(--d) * var(--v)); min-height: 8px; background: var(--ink); border-radius: 0 0 999px 999px; }
-.drips i::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 9px; height: 12px; margin-left: -4.5px; background: var(--ink); border-radius: 60% 60% 50% 50%; opacity: calc((var(--v) - .55) * 3); }
+/* coffee running down between sections: lengths follow the scroll on springs, see runs */
+.drips { position: relative; height: 190px; margin-top: var(--line); }
+.drips svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.drips .body { fill: var(--ink); }
+.drips .shine { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round; opacity: .3; }
 .scrollhint { font: 700 13px/var(--line) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: var(--line) 0 0; }
 
 @media (min-width: 1100px) {
@@ -672,7 +673,7 @@ footer .links a:hover { color: var(--accent); }
     <p class="next"><span>Read next</span><a href="#term-sheet">Anatomy of a Term Sheet: The Valuation Is the Trailer, the Fine Print Is the Film</a></p>
   </article>
 
-  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <div class="drips home" aria-hidden="true"></div>
   <section class="home" id="deals" data-stage="1">
     <div class="sec-head">
       <h2 class="sec">The deal sheet</h2>
@@ -724,7 +725,7 @@ footer .links a:hover { color: var(--accent); }
     </div>
   </section>
 
-  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <div class="drips home" aria-hidden="true"></div>
   <section class="home" id="experience" data-stage="2">
     <div class="sec-head">
       <h2 class="sec">Experience</h2>
@@ -739,7 +740,7 @@ footer .links a:hover { color: var(--accent); }
     </ul>
   </section>
 
-  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <div class="drips home" aria-hidden="true"></div>
   <section class="home" id="specials" data-stage="3">
     <div class="sec-head">
       <h2 class="sec">Selected writing</h2>
@@ -848,7 +849,7 @@ footer .links a:hover { color: var(--accent); }
     </ul>
   </section>
 
-  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <div class="drips home" aria-hidden="true"></div>
   <section class="home" id="menu" data-stage="4">
     <div class="sec-head">
       <h2 class="sec">The ledger</h2>
@@ -882,7 +883,7 @@ footer .links a:hover { color: var(--accent); }
     </ul>
   </section>
 
-  <div class="drips home" aria-hidden="true"><i style="--x:6%;--w:14px;--d:58px"></i><i style="--x:19%;--w:26px;--d:74px"></i><i style="--x:37%;--w:10px;--d:40px"></i><i style="--x:52%;--w:18px;--d:66px"></i><i style="--x:71%;--w:30px;--d:50px"></i><i style="--x:88%;--w:12px;--d:72px"></i></div>
+  <div class="drips home" aria-hidden="true"></div>
   <section class="home" id="about" data-stage="5">
     <div class="sec-head">
       <h2 class="sec">About</h2>
@@ -1076,32 +1077,149 @@ function tick() {
   liq.setAttribute("fill", `rgb(${mix(59, 190, m)},${mix(36, 142, m)},${mix(23, 98, m)})`);
   foam.setAttribute("y", 357 - h - f); foam.setAttribute("height", f);
   stream.setAttribute("y2", 357 - h);
-  for (const d of document.querySelectorAll(".drips")) {
-    const t = d.getBoundingClientRect().top;
-    d.style.setProperty("--v", Math.max(.3, Math.min(1, 1.25 - t / innerHeight)).toFixed(3));
-  }
 }
 let queued = false;
 const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; tick(); }); } };
 addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); addEventListener("hashchange", () => setTimeout(tick, 60));
 tick();
 
-// Knocking the cup over: it tips, the counter floods, and coffee runs down the page
+// Coffee between sections: each run is a spring, so it stretches as you scroll and bounces when you stop
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const NS = "http://www.w3.org/2000/svg", svgEl = (t, c) => { const e = document.createElementNS(NS, t); if (c) e.setAttribute("class", c); return e; };
+const RUNS = [[.085, 13, .62], [.16, 24, 1], [.24, 9, .4], [.33, 17, .78], [.46, 30, .92], [.57, 10, .5], [.66, 20, .7], [.79, 12, .44], [.885, 26, .86]];
+const pools = [...document.querySelectorAll(".drips")].map((box, k) => {
+  const svg = svgEl("svg"), body = svgEl("path", "body"), shine = svgEl("path", "shine"), fall = svgEl("g", "body");
+  svg.append(body, shine, fall); box.append(svg);
+  const runs = RUNS.map((r, i) => { const o = RUNS[(i + k * 4) % RUNS.length]; return { x: r[0], w: o[1], d: o[2], len: 0, v: 0, wait: 1 + Math.random() * 3 }; });
+  return { box, body, shine, fall, runs, drops: [], seen: false };
+});
+function drawPool(p, W, now) {
+  const base = x => 15 + 5 * Math.sin(x / 70 + now / 900) + 3 * Math.sin(x / 31 - now / 700);
+  const k = W < 600 ? .7 : 1;
+  let d = `M0 0 H${W} V${base(W).toFixed(1)}`, hi = "";
+  for (let i = p.runs.length - 1; i >= 0; i--) {
+    const r = p.runs[i], w = r.w * k, x = r.x * W, y = base(x), tip = y + Math.max(8, r.len), f = w * .9 + 7, neck = w * .62, by = Math.max(y + 5, tip - w);
+    // pool edge, fillet into a thin neck, then a heavy bulb at the tip
+    d += ` L${x + w + f} ${base(x + w + f)} C${x + w} ${y} ${x + neck} ${y + 4} ${x + neck} ${Math.min(by, y + f + 6)} L${x + neck} ${by - 4} C${x + w * 1.15} ${by + w * .3} ${x + w * .95} ${tip + w * .35} ${x} ${tip + w * .35} C${x - w * .95} ${tip + w * .35} ${x - w * 1.15} ${by + w * .3} ${x - neck} ${by - 4} L${x - neck} ${Math.min(by, y + f + 6)} C${x - neck} ${y + 4} ${x - w} ${y} ${x - w - f} ${base(x - w - f)}`;
+    if (w > 11 && r.len > 34) hi += `M${x - neck * .35} ${y + 14} V${by - 6} `;
+  }
+  p.body.setAttribute("d", d + " L0 " + base(0) + " Z"); p.shine.setAttribute("d", hi);
+}
+let lastY = scrollY, lastT = performance.now(), poolOn = false;
+function poolFrame(now) {
+  const dt = Math.min(.032, (now - lastT) / 1000), sv = Math.max(-60, Math.min(60, scrollY - lastY)); lastT = now; lastY = scrollY;
+  let any = false;
+  for (const p of pools) {
+    if (!p.seen || document.body.dataset.view) continue;
+    any = true;
+    const b = p.box.getBoundingClientRect(), t = Math.max(.12, Math.min(1, 1.15 - b.top / innerHeight));
+    for (const r of p.runs) {
+      const goal = 138 * r.d * t;
+      r.v += ((goal - r.len) * 70 - r.v * 6.5) * dt + sv * r.d * 5 * dt * 6; r.len = Math.max(4, r.len + r.v * dt);
+      if ((r.wait -= dt) < 0 && r.len > 45) {
+        r.wait = 2.5 + Math.random() * 4; r.v -= 90;
+        const c = svgEl("ellipse"); c.setAttribute("cx", r.x * b.width); p.fall.append(c); p.drops.push({ c, y: r.len + 18, v: 30, s: 3 + r.w * .16 });
+      }
+    }
+    p.drops = p.drops.filter(o => { o.v += 900 * dt; o.y += o.v * dt; if (o.y > 330) { o.c.remove(); return false; } o.c.setAttribute("cy", o.y); o.c.setAttribute("rx", o.s); o.c.setAttribute("ry", o.s * (1 + Math.min(1.1, o.v / 500))); return true; });
+    drawPool(p, b.width, now);
+  }
+  if (any) requestAnimationFrame(poolFrame); else poolOn = false;
+}
+const wakePools = () => { if (!poolOn && !calm.matches) { poolOn = true; lastT = performance.now(); lastY = scrollY; requestAnimationFrame(poolFrame); } };
+const stillPools = () => { for (const p of pools) { for (const r of p.runs) if (!r.len) r.len = 138 * r.d * .75; drawPool(p, p.box.clientWidth || 700, 0); } };
+stillPools();
+const poolEyes = new IntersectionObserver(es => { for (const e of es) pools.find(p => p.box === e.target).seen = e.isIntersecting; if (es.some(e => e.isIntersecting)) wakePools(); }, { rootMargin: "150px" });
+pools.forEach(p => poolEyes.observe(p.box)); addEventListener("resize", () => { if (calm.matches) stillPools(); });
+
+// The big one: a burst from the cup, splats that run down the glass, then a wave that floods the page and drains
+function splash(cx, cy, done) {
+  const cv = el("canvas", "spill"); cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+  const g = cv.getContext("2d"), W = innerWidth, H = innerHeight, q = Math.min(1.5, devicePixelRatio || 1);
+  cv.width = W * q; cv.height = H * q; g.scale(q, q);
+  const read = v => { const e = el("i"); e.style.color = `var(${v})`; cv.after(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+  const DARK = read("--ink"), MID = read("--hojicha"), FOAM = read("--lavender"), LIGHT = read("--paper");
+  const R = (a, b) => a + Math.random() * (b - a), ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), S = Math.min(1, Math.max(.6, W / 1200));
+  // splats: where each blob of coffee hits the glass, and when
+  const splats = Array.from({ length: 17 }, (_, i) => {
+    const x = R(.03, .97) * W, y = R(.04, .74) * H, r = (i < 5 ? R(75, 130) : R(24, 62)) * S, n = 22;
+    return { x, y, r, hit: .16 + Math.hypot(x - cx, y - cy) / Math.hypot(W, H) * .5 + R(0, .12), a0: Math.random() * 7,
+      pts: Array.from({ length: n }, (_, k) => Math.random() < .16 ? R(1.12, 1.3) : R(.88, 1.02)),
+      sat: Array.from({ length: 9 }, () => [Math.random() * 6.3, R(1.25, 2.3), R(.04, .15)]),
+      runs: Array.from({ length: i < 5 ? 4 : 2 }, () => ({ x: R(-.6, .6), w: R(.06, .13), len: R(1.2, 4.2), t: R(.8, 2) })) };
+  });
+  const drops = Array.from({ length: 110 }, () => { const a = -Math.PI / 2 + R(-1.25, 1.25), v = R(350, 1500) * S; return { x: cx, y: cy, vx: Math.cos(a) * v - 120, vy: Math.sin(a) * v, r: R(2.5, 13) * S, w: R(0, .16) }; });
+  const N = Math.ceil(W / 14) + 2, hh = new Float32Array(N), vv = new Float32Array(N);
+  const beans = Array.from({ length: 11 }, (_, i) => ({ x: (i + R(.2, .8)) / 11 * W, r: R(9, 15) * S, a: R(0, 6), sp: R(-40, 40) }));
+  const bubbles = Array.from({ length: 34 }, () => ({ x: Math.random() * W, y: Math.random(), r: R(2, 8), s: R(.08, .3) }));
+  const END = 5.1, t0 = performance.now(); let prev = t0, kicked = 0, stop = false;
+  const key = e => { if (e.key === "Escape") stop = true; }; addEventListener("keydown", key);
+  const level = t => (H + 90) * (t < 2.75 ? ease((t - .55) / 1.45) : 1 - ease((t - 2.95) / 1.35)) - 40;
+  const top = (i, t, L, lag) => H - L + hh[i] * (lag ? .6 : 1) + (lag ? -26 : 0) + Math.sin(i * .11 + t * 3.1 + (lag ? 2 : 0)) * 13 + Math.sin(i * .27 - t * 4.3) * 6;
+  function surface(t, L, lag) {
+    g.beginPath(); g.moveTo(-20, H + 20); g.lineTo(-20, top(0, t, L, lag));
+    for (let i = 0; i < N - 1; i++) { const x = i * 14, y = top(i, t, L, lag), y2 = top(i + 1, t, L, lag); g.quadraticCurveTo(x, y, x + 7, (y + y2) / 2); }
+    g.lineTo(W + 30, H + 20); g.closePath();
+  }
+  function frame(now) {
+    const t = (now - t0) / 1000, dt = Math.min(.033, (now - prev) / 1000); prev = now;
+    if (stop || t > END) { removeEventListener("keydown", key); cv.remove(); done(); return; }
+    g.clearRect(0, 0, W, H);
+    const off = ease((t - 3.5) / 1.4);              // splats slide off the glass at the end
+    g.fillStyle = DARK;
+    for (const s of splats) {
+      const u = (t - s.hit) / .2; if (u <= 0) continue;
+      const pop = u < 1 ? 1.18 * u * (2 - u) : 1 + .18 * Math.exp(-(u - 1) * 2.2), r = s.r * pop, x = s.x, y = s.y + off * off * H * 1.15, n = s.pts.length;
+      g.globalAlpha = 1; g.fillStyle = DARK; g.beginPath();
+      for (let k = 0; k <= n; k++) {
+        const p = j => { const a = s.a0 + (j % n) / n * Math.PI * 2, m = r * s.pts[j % n]; return [x + Math.cos(a) * m, y + Math.sin(a) * m]; }, A = p(k), B = p(k + 1), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+        k ? g.quadraticCurveTo(A[0], A[1], mx, my) : g.moveTo(mx, my);
+      }
+      g.fill();
+      for (const [a, m, z] of s.sat) { g.beginPath(); g.ellipse(x + Math.cos(a) * r * m, y + Math.sin(a) * r * m, r * z * 1.5, r * z, a, 0, 7); g.fill(); }
+      for (const d of s.runs) {
+        const l = d.len * s.r * (1 - Math.exp(-Math.max(0, t - s.hit - .12) / d.t * 1.5)), w = d.w * s.r + 2, dx = x + d.x * r;
+        g.fillRect(dx - w * .6, y, w * 1.2, l); g.beginPath(); g.ellipse(dx, y + l, w, w * 1.45, 0, 0, 7); g.fill();
+      }
+      g.globalAlpha = .28; g.strokeStyle = LIGHT; g.lineWidth = Math.max(2, r * .06); g.lineCap = "round"; g.beginPath(); g.arc(x, y, r * .55, 3.5, 4.5); g.stroke(); g.globalAlpha = 1;
+    }
+    // droplets in flight, stretched along their path
+    for (const d of drops) {
+      if (t < d.w) continue; d.vy += 1900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > H + 40) continue;
+      const sp = Math.hypot(d.vx, d.vy); g.save(); g.translate(d.x, d.y); g.rotate(Math.atan2(d.vy, d.vx)); g.fillStyle = DARK; g.beginPath(); g.ellipse(0, 0, d.r * (1 + sp / 900), d.r * Math.max(.5, 1 - sp / 3200), 0, 0, 7); g.fill(); g.restore();
+    }
+    // the flood: a row of springs, kicked from the cup's side so it sloshes across
+    const L = level(t);
+    if (L > -30) {
+      if (!kicked) { kicked = 1; for (let i = 0; i < N; i++) vv[i] = -900 * Math.exp(-(((i * 14 - cx) / 260) ** 2)) * S; }
+      if (kicked === 1 && t > 1.3) { kicked = 2; for (let i = 0; i < N; i++) vv[i] += 620 * Math.sin(i / N * Math.PI * 2) * S; }
+      if (kicked === 2 && t > 3) { kicked = 3; for (let i = 0; i < N; i++) vv[i] += 700 * Math.cos(i / N * Math.PI * 1.5) * S; }
+      for (let z = 0; z < 3; z++) { const e = dt / 3; for (let i = 0; i < N; i++) { const l = hh[Math.max(0, i - 1)], r = hh[Math.min(N - 1, i + 1)]; vv[i] += ((l + r - 2 * hh[i]) * 900 - hh[i] * 16 - vv[i] * 1.1) * e; } for (let i = 0; i < N; i++) hh[i] += vv[i] * e; }
+      surface(t, L, true); g.fillStyle = MID; g.fill();
+      surface(t, L, false); g.fillStyle = DARK; g.fill();
+      g.save(); g.clip();
+      g.fillStyle = MID; for (const b of bubbles) { const y = H - ((b.y + t * b.s) % 1) * H; g.globalAlpha = .55; g.beginPath(); g.arc(b.x + Math.sin(t * 2 + b.y * 9) * 8, y, b.r, 0, 7); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = LIGHT; g.textAlign = "center"; g.textBaseline = "middle";
+      const fs = Math.min(W / 6.4, H / 4, 170); g.font = `400 ${fs}px Gloock, Didot, Georgia, serif`;
+      const sway = Math.sin(t * 2.2) * .012; g.translate(W / 2, H / 2); g.rotate(sway); g.fillText("Buy the dip.", 0, -fs * .52); g.fillText("Sip the gains.", 0, fs * .52);
+      g.restore();
+      surface(t, L, false); g.strokeStyle = FOAM; g.lineWidth = 7; g.stroke();   // foam line on the crest
+      for (const b of beans) {
+        b.x = (b.x + b.sp * dt + W) % W; const i = Math.min(N - 2, Math.floor(b.x / 14)), y = top(i, t, L, false), sl = Math.atan2(top(i + 1, t, L, false) - y, 14);
+        g.save(); g.translate(b.x, y - 3); g.rotate(sl + b.a + t * .5); g.fillStyle = MID; g.strokeStyle = DARK; g.lineWidth = 2.5; g.beginPath(); g.ellipse(0, 0, b.r, b.r * .66, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-b.r * .8, 0); g.quadraticCurveTo(0, b.r * .4, b.r * .8, 0); g.stroke(); g.restore();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
 $("cup-btn").addEventListener("click", () => {
   if (spilt) return;
-  spilt = true; stage.classList.add("spilt"); $("bubble").textContent = "Okay. That one's on the house."; tick();
-  let sheet = null;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    sheet = el("div", "spill"); sheet.setAttribute("aria-hidden", "true");
-    for (let i = 0, x = -2; x < 100; i++) {
-      const w = 3 + Math.random() * 9, d = el("i");
-      d.style.cssText = `left:${x}%;width:${w + .4}%;height:${55 + Math.random() * 45}vh;--t:${1.5 + Math.random() * .9}s;--dl:${(Math.random() * .35).toFixed(2)}s`;
-      sheet.append(d); x += w;
-    }
-    document.body.append(sheet);
-  }
-  setTimeout(() => { if (sheet) sheet.remove(); }, 2900);
-  setTimeout(() => { spilt = false; stage.classList.remove("spilt"); $("bubble").textContent = LINES[cur]; tick(); }, 3400);
+  spilt = true; stage.classList.add("spilt"); $("bubble").textContent = "Oops. Buy the dip? That one's on the house."; tick();
+  const reset = () => { spilt = false; stage.classList.remove("spilt"); $("bubble").textContent = LINES[cur]; tick(); };
+  if (calm.matches) { setTimeout(reset, 3000); return; }
+  const c = $("cup").getBoundingClientRect();
+  splash(c.left + c.width / 2, c.top + c.height / 3, reset);
 });
 </script>
 </body>
