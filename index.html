@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finspresso</title>
+<meta name="claude:search" content="Finspresso is a proof-of-work personal website with a coffee and finance theme, for an investment banking analyst who also writes a newsletter on economics, finance and pop culture. It shows a deal sheet of mandates worked on, an experience list, four worked writing case studies with key figures, skills linked to the pieces behind them, and every published piece as a line on green accounting ledger paper, filterable by method. A Thesis page holds two full-length essays, on term sheets and on the TV drama Industry. Portfolio, online CV, track record, personal homepage.">
+<meta name="description" content="Deals, models and published writing by Ridhi Kawatra, investment banking analyst and writer of Deja Brew.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Finspresso | Ridhi Kawatra">
+<meta property="og:description" content="Deals, models and published writing by Ridhi Kawatra, investment banking analyst and writer of Deja Brew.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one sheet of green accounting ledger paper with a coffee ring on it.
+   Everything sits on the ruled lines; the issues are the ledger, the rest is margin notes. */
+:root {
+  --paper: #edf3e4;        /* ledger paper */
+  --paper-2: #e2ebd6;      /* alternate ledger band */
+  --ink: #2a1a12;          /* espresso ink */
+  --ink-soft: #5d4a3f;
+  --rule: #a9c7a4;         /* ledger ruling */
+  --green: #1c6a48;        /* credit column */
+  --red: #b8392f;          /* debit / margin rule */
+  --crema: #b9793a;        /* coffee stain */
+  --card: #fbfcf6;
+  --display: "Gloock", "Bodoni 72", Didot, Georgia, serif;
+  --body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Spline Sans Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --line: 32px;            /* the ruled-line unit everything snaps to */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #1a1310; --paper-2: #211814; --ink: #f1e8da; --ink-soft: #b9a898;
+    --rule: #2f4236; --green: #86cfa6; --red: #e8776c; --crema: #d6a05e; --card: #241a15;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1a1310; --paper-2: #211814; --ink: #f1e8da; --ink-soft: #b9a898;
+  --rule: #2f4236; --green: #86cfa6; --red: #e8776c; --crema: #d6a05e; --card: #241a15;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/var(--line) var(--body);
+  background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
+  background-size: 100% var(--line);
+}
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.sheet {
+  max-width: 1120px; margin: 0 auto; padding: 0 20px 0 clamp(20px, 7vw, 88px);
+  position: relative;
+}
+/* the double red margin rule of ledger paper */
+.sheet::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: clamp(8px, 3.5vw, 44px);
+  width: 4px; border-left: 1px solid var(--red); border-right: 1px solid var(--red); opacity: .55;
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* header */
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px;
+  min-height: calc(var(--line) * 2); position: relative;
+}
+.wordmark { font: 700 15px/var(--line) var(--mono); letter-spacing: .22em; text-decoration: none; }
+.wordmark span { color: var(--green); }
+nav { display: flex; flex-wrap: wrap; gap: 0 22px; font: 500 14px/var(--line) var(--mono); }
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 5px; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--line) 48px; padding: var(--line) 0 calc(var(--line) * 2); position: relative; }
+.eyebrow { font: 500 13px/var(--line) var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0; }
+h1 {
+  font: 400 clamp(46px, 8.4vw, 112px)/.95 var(--display); letter-spacing: -.015em;
+  margin: 0 0 var(--line); text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--green); }
+.lede { max-width: 34em; margin: 0 0 var(--line); font-size: 19px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  font: 700 14px/1 var(--mono); letter-spacing: .06em; text-decoration: none;
+  padding: 0 18px; height: calc(var(--line) * 1.5); display: inline-flex; align-items: center;
+  border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper);
+  transition: transform .15s ease;
+}
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:hover { transform: translateY(-2px); }
+
+/* order ticket */
+.ticket-wrap { position: relative; align-self: end; }
+.ring { position: absolute; width: 290px; height: 290px; right: -40px; top: -150px; color: var(--crema); opacity: .5; pointer-events: none; }
+.ticket {
+  position: relative; background: var(--card); border: 1px solid var(--rule);
+  padding: var(--line) 22px calc(var(--line) - 1px); transform: rotate(1.6deg);
+  box-shadow: 0 14px 30px -18px rgba(42, 26, 18, .55);
+  font: 400 14px/var(--line) var(--mono);
+}
+.ticket::after { /* torn perforation */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
+  background: radial-gradient(circle at 6px 0, var(--card) 5px, transparent 5.5px) 0 0 / 12px 8px repeat-x;
+}
+.ticket h2 { font: 400 27px/var(--line) var(--display); margin: 0 0 var(--line); text-wrap: balance; }
+.ticket h2 a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ticket dl { margin: 0; }
+.ticket .row { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed var(--rule); }
+.ticket .row:first-child { border-top: 0; }
+.ticket dt { color: var(--ink-soft); }
+.ticket dd { margin: 0; text-align: right; }
+.ticket .stamp { color: var(--red); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
+
+/* ticker tape */
+.tape { background: var(--ink); color: var(--paper); overflow: hidden; height: calc(var(--line) * 1.5); display: flex; align-items: center; }
+.tape-track { display: flex; gap: 44px; white-space: nowrap; padding-left: 44px; font: 500 14px/1 var(--mono); animation: tape 48s linear infinite; }
+.tape-track b { color: var(--crema); font-weight: 700; }
+.tape:hover .tape-track { animation-play-state: paused; }
+@keyframes tape { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .tape-track { animation: none; } html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* sections */
+section { padding: calc(var(--line) * 2) 0 var(--line); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; margin-bottom: var(--line); }
+h2.sec { font: 400 clamp(34px, 5vw, 56px)/calc(var(--line) * 2) var(--display); margin: 0; }
+.sec-note { font: 400 14px/var(--line) var(--mono); color: var(--ink-soft); margin: 0; }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 0 8px; margin-bottom: var(--line); }
+.chip {
+  font: 500 13px/1 var(--mono); height: calc(var(--line) - 6px); margin: 3px 0; padding: 0 12px;
+  border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; border-radius: 999px;
+}
+.chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--paper); }
+.chip .n { opacity: .65; margin-left: 4px; }
+
+/* the ledger */
+.ledger { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.ledger-head, .entry { display: grid; grid-template-columns: 92px minmax(0, 1fr) 110px 84px; gap: 0 20px; }
+.ledger-head { font: 700 12px/var(--line) var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--green); border-bottom: 1px solid var(--ink); }
+.ledger-head span:nth-child(n+3), .entry .shot, .entry .mins { text-align: right; }
+.entry { padding: 0; text-decoration: none; position: relative; }
+.entry:nth-child(even) { background: var(--paper-2); }
+li.entry-li { border-bottom: 1px solid var(--rule); margin-bottom: -1px; }
+.entry .date { font: 400 13px/var(--line) var(--mono); color: var(--ink-soft); padding-left: 6px; }
+.entry .what { padding: 0 0 var(--line); }
+.entry .title { font: 400 25px/var(--line) var(--display); display: block; text-wrap: balance; }
+.entry .sub { display: block; color: var(--ink-soft); font-size: 15.5px; max-width: 62ch; }
+.entry .cat { font: 500 12px/var(--line) var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--green); display: block; }
+.entry .shot { font: 400 13px/var(--line) var(--mono); }
+.entry .beans { color: var(--crema); letter-spacing: 2px; }
+.entry .mins { font: 700 15px/var(--line) var(--mono); padding-right: 6px; }
+.entry:hover .title { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ledger-foot { display: flex; justify-content: space-between; gap: 20px; font: 700 14px/var(--line) var(--mono); padding: 0 6px; }
+.empty { padding: var(--line) 6px; font-family: var(--mono); }
+
+/* house specials: worked cases */
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--line) 28px; }
+.case { background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--ink); padding: calc(var(--line) - 3px) 22px calc(var(--line) - 1px); display: flex; flex-direction: column; }
+.cases.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .cases.three { grid-template-columns: minmax(0, 1fr); } }
+.case .figs li.wide { grid-template-columns: minmax(0, 1fr); }
+.case .cat { font: 500 12px/var(--line) var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--green); }
+.case h3 { font: 400 27px/var(--line) var(--display); margin: 0 0 var(--line); text-wrap: balance; }
+.case h3 a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.case h3 a:hover { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.case p { margin: 0 0 var(--line); font-size: 16px; }
+.case .lab { font: 700 12px/var(--line) var(--mono); letter-spacing: .12em; text-transform: uppercase; display: block; color: var(--ink-soft); }
+.case .figs { margin: auto 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); font: 400 13.5px/var(--line) var(--mono); }
+.case .figs li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; border-bottom: 1px dashed var(--rule); margin-bottom: -1px; }
+.case .figs b { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+/* skills */
+.skills { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.skills li { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; border-bottom: 1px solid var(--rule); margin-bottom: -1px; }
+.skills .sk { font: 400 23px/var(--line) var(--display); }
+.skills .how { font-size: 15.5px; color: var(--ink-soft); }
+.skills .ev { font: 400 13.5px/var(--line) var(--mono); }
+.skills .ev a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.skills .ev a:hover { color: var(--green); }
+.entry .with { display: block; font: 400 12.5px/var(--line) var(--mono); color: var(--ink-soft); }
+
+.skills.xp li { grid-template-columns: 250px minmax(0, 1fr) 190px; }
+.skills.xp .role { display: block; font: 500 12px/var(--line) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.skills.xp .when { font: 400 13px/var(--line) var(--mono); text-align: right; color: var(--ink-soft); }
+.creds { display: flex; flex-wrap: wrap; gap: 0 8px; margin: var(--line) 0 0; padding: 0; list-style: none; }
+.creds li { font: 500 13px/1 var(--mono); height: calc(var(--line) - 6px); margin: 3px 0; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid var(--rule); background: var(--card); border-radius: 999px; }
+@media (max-width: 820px) { .skills.xp li { grid-template-columns: minmax(0, 1fr); } .skills.xp .when { text-align: left; } }
+
+/* thesis + essay pages */
+[hidden], body[data-view] .home { display: none !important; }
+h1.sec { font: 400 clamp(46px, 8vw, 96px)/1 var(--display); margin: 0; }
+.view h1:focus { outline: none; }
+.essay { padding: var(--line) 0; }
+.essay h1 { font-size: clamp(36px, 5.4vw, 68px); line-height: 1.04; margin: 0 0 var(--line); max-width: 16em; }
+.back { font: 500 14px/var(--line) var(--mono); }
+.prose { background: var(--card); border: 1px solid var(--rule); border-top: 3px solid var(--ink); margin-top: var(--line); padding: var(--line) clamp(18px, 6vw, 72px); font-size: 18px; }
+.prose > * { max-width: 65ch; margin: 0 0 24px; }
+.prose h2 { font: 400 32px/1.2 var(--display); margin: 48px 0 16px; text-wrap: balance; }
+.prose ul, .prose ol { padding-left: 24px; }
+.prose li { margin-bottom: 8px; }
+.prose li::marker { color: var(--green); }
+.prose a { text-decoration-color: var(--green); text-underline-offset: 4px; }
+.prose a:hover { color: var(--green); }
+.prose .formula { font: 400 15px/28px var(--mono); border-left: 3px solid var(--green); padding-left: 16px; }
+.prose .tw { max-width: 100%; overflow-x: auto; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 520px; font: 400 14px/24px var(--mono); font-variant-numeric: tabular-nums; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); }
+.prose th { color: var(--green); border-bottom: 2px solid var(--ink); }
+.next { margin: var(--line) 0; }
+.next span { display: block; font: 700 12px/var(--line) var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.next a { font: 400 25px/var(--line) var(--display); text-underline-offset: 4px; }
+
+/* about / balance sheet */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--line) 56px; }
+.about p { margin: 0 0 var(--line); max-width: 36em; }
+.about p.big { font: 400 27px/var(--line) var(--display); text-wrap: balance; }
+.bs { font: 400 14px/var(--line) var(--mono); background: var(--card); border: 1px solid var(--rule); padding: var(--line) 22px; align-self: start; }
+.bs h3 { font: 700 12px/var(--line) var(--mono); letter-spacing: .14em; text-transform: uppercase; margin: 0; color: var(--green); border-bottom: 1px solid var(--ink); }
+.bs h3.liab { color: var(--red); margin-top: var(--line); }
+.bs .row { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dashed var(--rule); margin-bottom: -1px; }
+.bs .row span:last-child { text-align: right; font-weight: 700; }
+.bs .total { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 700; margin-top: var(--line); }
+.neg { color: var(--red); }
+
+/* footer */
+footer { border-top: 2px solid var(--ink); margin-top: var(--line); padding: var(--line) 0 calc(var(--line) * 2); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--line) 48px; }
+footer h2 { font: 400 clamp(32px, 4.6vw, 52px)/calc(var(--line) * 2) var(--display); margin: 0 0 var(--line); text-wrap: balance; }
+footer .links { display: flex; flex-direction: column; font: 500 14px/var(--line) var(--mono); align-self: end; }
+footer .links a { display: flex; justify-content: space-between; gap: 16px; text-decoration: none; border-bottom: 1px dashed var(--rule); margin-bottom: -1px; }
+footer .links a:hover { color: var(--green); }
+.fine { grid-column: 1 / -1; font: 400 12px/var(--line) var(--mono); color: var(--ink-soft); margin: 0; }
+
+@media (max-width: 820px) {
+  .hero, .about, footer, .cases { grid-template-columns: minmax(0, 1fr); }
+  .skills li { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--line); }
+  .ring { right: -20px; top: -60px; width: 200px; height: 200px; }
+  .ticket { transform: rotate(.8deg); }
+}
+@media (max-width: 640px) {
+  .ledger-head { display: none; }
+  .entry { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 0 6px; }
+  .entry .date { padding-left: 0; grid-column: 1; }
+  .entry .mins { grid-column: 2; grid-row: 1; padding-right: 0; }
+  .entry .what { grid-column: 1 / -1; padding-bottom: 0; }
+  .entry .shot { grid-column: 1 / -1; text-align: left; padding-bottom: var(--line); }
+}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header class="top">
+    <a class="wordmark" href="#top" id="top">FIN<span>SPRESSO</span></a>
+    <nav aria-label="Sections">
+      <a href="#deals">Deals</a>
+      <a href="#experience">Experience</a>
+      <a href="#thesis">Thesis</a>
+      <a href="#specials">Writing</a>
+      <a href="#menu">The ledger</a>
+      <a href="#about">About</a>
+      <a href="https://dejabrew.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </header>
+
+  <div class="hero home">
+    <div>
+      <p class="eyebrow">Ridhi Kawatra · Proof of work</p>
+      <h1>Proof of work, pulled as a <em>double shot.</em></h1>
+      <p class="lede">I'm Ridhi, an investment banking analyst in Gurugram. I work on M&amp;A and fundraising mandates across the GCC, and I write Deja Brew, where finance meets pop culture. This page is the record of both: the deals, the models and the published pieces.</p>
+      <div class="cta">
+        <a class="btn" href="#deals">See the deals</a>
+        <a class="btn ghost" href="https://dejabrew.substack.com/">Read Deja Brew</a>
+      </div>
+    </div>
+
+    <div class="ticket-wrap">
+      <svg class="ring" viewBox="0 0 300 300" aria-hidden="true">
+        <defs>
+          <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/>
+            <feDisplacementMap in="SourceGraphic" scale="9"/>
+          </filter>
+        </defs>
+        <g fill="none" stroke="currentColor" filter="url(#rough)">
+          <circle cx="150" cy="150" r="118" stroke-width="9" stroke-dasharray="520 30 140 12" opacity=".8"/>
+          <circle cx="152" cy="149" r="110" stroke-width="2.5" opacity=".6"/>
+          <circle cx="148" cy="152" r="124" stroke-width="1.5" stroke-dasharray="200 60" opacity=".5"/>
+        </g>
+        <circle cx="262" cy="246" r="5" fill="currentColor" opacity=".6"/>
+        <circle cx="276" cy="228" r="2.5" fill="currentColor" opacity=".5"/>
+      </svg>
+      <aside class="ticket" aria-label="Latest issue">
+        <span class="stamp">Receipt · latest entry</span>
+        <h2><a id="latest-link" href="https://dejabrew.substack.com/p/spicejet-ran-out-of-runway-literally">SpiceJet ran out of runway, literally</a></h2>
+        <dl>
+          <div class="row"><dt>Pieces published</dt><dd id="r-pieces">18</dd></div>
+          <div class="row"><dt>Written solo</dt><dd id="r-solo">15</dd></div>
+          <div class="row"><dt>Words on the books</dt><dd id="r-words">29,034</dd></div>
+          <div class="row"><dt>Books open since</dt><dd id="r-since">20 Jan 25</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="tape home" aria-label="Figures from recent issues">
+  <div class="tape-track" id="tape"></div>
+</div>
+
+<div class="sheet">
+  <section class="view" id="thesis" hidden>
+    <div class="sec-head">
+      <h1 class="sec" tabindex="-1">Thesis</h1>
+      <p class="sec-note">Two arguments, set out in full.</p>
+    </div>
+    <div class="cases">
+      <article class="case">
+        <span class="cat">Venture terms · 8 min</span>
+        <h3><a href="#term-sheet">Anatomy of a Term Sheet: The Valuation Is the Trailer, the Fine Print Is the Film</a></h3>
+        <p>The valuation tells you what your company is worth on a good day. The term sheet decides what you take home on every other day.</p>
+      </article>
+      <article class="case">
+        <span class="cat">Finance on screen · 7 min</span>
+        <h3><a href="#pierpoint">Backstage at Pierpoint</a></h3>
+        <p>Why Industry feels more real than a show this lurid should.</p>
+      </article>
+    </div>
+  </section>
+
+  <article class="view essay" id="term-sheet" hidden>
+    <a class="back" href="#thesis">← Thesis</a>
+    <p class="eyebrow">Thesis · Venture terms</p>
+    <h1 tabindex="-1">Anatomy of a Term Sheet: The Valuation Is the Trailer, the Fine Print Is the Film</h1>
+    <p class="sec-note">Ridhi Kawatra · 8 min</p>
+    <div class="prose">
+<p><i>you negotiated the number. they negotiated everything else.</i></p>
+<p>There is a moment in every Shark Tank India pitch that I rewind for. The offer flashes on screen, ₹1 crore for 5%. The founder does the maths out loud, somebody’s mother tears up, and the handshake gets its own background score.</p>
+<p>Then the episode ends. Which is a pity, because that is where the actual deal begins.</p>
+<p>What you watched was two numbers: a cheque and a percentage. What gets signed weeks later is a document with a few dozen clauses, and most of them have nothing to do with either number. That document is the term sheet.</p>
+<p><b>The valuation tells you what your company is worth on a good day. The term sheet decides what you take home on every other day.</b></p>
+<p>So this edition is a dissection. One toy startup, one funding round, every clause that matters, and the arithmetic founders usually discover a little too late. Spoiler: two founders with the same ₹100 crore valuation can walk out of the same sale with ₹40 crore or ₹16 crore. Hold that thought.</p>
+<h2>first, what even is this document?</h2>
+<p><b>Term sheet = a short, mostly non-binding document that sets out the price of an investment and the rights that come with it, before the lawyers write the real contracts.</b></p>
+<p>A term sheet is a roka, not a shaadi. Both families announce they intend to go through with it, the big terms get agreed over chai, and everyone posts the photo. The binding paperwork comes later. In startup land that is the shareholders’ agreement and the share subscription agreement (SHA and SSA, if you want to sound like the lawyer).</p>
+<p>Most of a term sheet is non-binding. Either side can still walk. But a few clauses bind from the minute you sign:</p>
+<ul>
+<li><b>Exclusivity, also called the no-shop.</b> You stop talking to other investors for a fixed window, often 30 to 60 days.</li>
+<li><b>Confidentiality.</b> You cannot wave this offer at another fund to get a better one.</li>
+<li><b>Costs and governing law.</b> Who pays the lawyers (frequently the company, which is to say you) and which courts get the fight.</li>
+</ul>
+<p>Read that list again. The investor can still walk after due diligence. You cannot meet other rishtas in the meantime. The roka is non-binding for exactly one side of the table.</p>
+<p><b>How it typically works</b></p>
+<ol>
+<li>Pitch, partner meetings, and a verbal “we’d like to do this.”</li>
+<li>Term sheet signed. Exclusivity starts.</li>
+<li>Due diligence: financial, legal, sometimes tech.</li>
+<li>The SHA and SSA get drafted and negotiated, clause by clause.</li>
+<li>Conditions are met, the deal closes, and the money reaches the bank.</li>
+</ol>
+<p>Everything else in the document sorts into two buckets. <b>Economics</b>: who gets how much money, and in what order. <b>Control</b>: who gets to decide things. Every clause is one, the other, or both wearing a disguise.</p>
+<h2>the money bits. lemme walk you through a toy round</h2>
+<p>Meet Kulhad, a made-up chai concentrate brand out of Indiranagar. Two founders, decent repeat orders, one very good Instagram reel. A VC fund offers ₹20 crore at an ₹80 crore pre-money valuation. Every number from here on is illustrative only.</p>
+<p><b>Pre-money and post-money.</b> Pre-money is what the company is valued at before the cheque. Post-money is pre plus the cheque: ₹80 crore + ₹20 crore = ₹100 crore. The fund owns 20 of 100, so 20%. Call it 1 crore shares at ₹100 each, of which the fund holds 20 lakh. Easy. This is the part that makes it to LinkedIn.</p>
+<p><b>The option pool shuffle.</b> The fund also wants a 10% employee stock option pool, for the hires Kulhad has not made yet. Fair. The catch is one phrase: the pool comes out of the <i>pre-money</i>. So the 10% is carved from the founders’ side before the fund’s 20% is counted.</p>
+<ul>
+<li>Fund: 20%</li>
+<li>Option pool: 10%</li>
+<li>Founders: 70%, not 80%</li>
+</ul>
+<p>Seventy lakh shares at ₹100 is ₹70 crore. <b>The headline said ₹80 crore pre-money. The founders’ real pre-money is ₹70 crore.</b> Same term sheet, same page, ₹10 crore gone in a subordinate clause. The fix is to size the pool on an actual hiring plan for the next 18 months rather than a round number someone likes.</p>
+<p><b>Liquidation preference.</b> In India the fund will usually take CCPS, compulsorily convertible preference shares. “Preference” is the word doing the work. When the company is sold or wound up, preference shareholders get paid before founders and employees. Three dials set how much:</p>
+<ul>
+<li><b>The multiple.</b> 1x means the fund gets its ₹20 crore back first. 2x means ₹40 crore.</li>
+<li><b>Participation.</b> Non-participating means the fund chooses: take the preference, or convert and take its 20%. Whichever is bigger, never both. Participating means both: preference first, then 20% of whatever is left. Founders call this the double dip, usually through their teeth.</li>
+<li><b>Seniority.</b> When there are several rounds, who stands ahead of whom in the queue.</li>
+</ul>
+<p>Most founder-friendly deals land on 1x non-participating. The table further down shows what the other versions cost.</p>
+<p><b>Anti-dilution.</b> This is the fund’s insurance against a down round. Say Kulhad later raises ₹10 crore at ₹50 a share, half the earlier price. The fund’s shares get repriced, and the formula matters enormously.</p>
+<ul>
+<li><b>Full ratchet.</b> The fund’s price resets all the way to ₹50. Its 20 lakh shares become 40 lakh. The extra 20 lakh come out of everyone else, mostly the founders.</li>
+<li><b>Broad-based weighted average.</b> The price is adjusted in proportion to how big the down round actually is. Here it moves from ₹100 to about ₹91.67, and the fund ends up with roughly 21.8 lakh shares.</li>
+</ul>
+<p class="formula">New price = Old price × (A + B) ÷ (A + C) = 100 × (1,00,00,000 + 10,00,000) ÷ (1,00,00,000 + 20,00,000) ≈ 91.67</p>
+<p>A is the shares outstanding before the down round, B is the shares the new money would have bought at the old price, and C is the shares it actually bought. One version costs the founders 1.8 lakh shares. The other costs them 20 lakh. Both are filed under the same polite heading.</p>
+<h2>the control bits. who holds the remote</h2>
+<p>The fund owns 20% of Kulhad. On paper the founders, at 70%, win every vote. The control clauses exist so that it does not work like that.</p>
+<p><b>Board seats.</b> At this stage founders usually keep the majority and the fund takes one seat. Do the maths forward, though. Add a second investor next round and one “independent” director the investors nominate, and a three-person founder board becomes a five-person board the founders no longer control.</p>
+<p><b>Reserved matters.</b> Also called affirmative voting rights or protective provisions. It is a list of decisions that need the fund’s written consent whatever the shareholding: issuing new shares, selling the company, borrowing above a limit, changing the business, approving the annual budget, hiring or firing senior people. <b>A 20% shareholder with a long enough list has a veto on your company.</b> Keep the list to things that change the investor’s deal, and keep day-to-day operations off it.</p>
+<p><b>Drag-along.</b> If a defined majority wants to sell the company, everyone else must sell too. Three questions: who can pull the trigger, after how many years, and above what minimum price.</p>
+<p><b>Tag-along and ROFR.</b> If a founder sells shares, the fund can buy them first (right of first refusal) or sell alongside on the same terms (tag-along). Standard. Not where your negotiating energy should go.</p>
+<p><b>Pro rata.</b> The right to invest in future rounds to hold the same percentage. Reasonable. “Super pro rata”, the right to buy more than that, is less so, because it crowds out the next investor.</p>
+<p><b>Founder vesting.</b> Yes, your own shares vest again, typically over four years with a one-year cliff. It feels insulting. It also protects you from the co-founder who leaves in month eight with a third of the company. Ask for credit for time already served, and for acceleration if the company is acquired.</p>
+<p><b>Exit rights.</b> Indian term sheets often commit the company to give the fund an exit, through an IPO or a sale, within a set number of years. If that does not happen, fallbacks kick in: a buyback, or a stronger drag right. Read the fallbacks more carefully than the promise.</p>
+<h2>same valuation, three payouts</h2>
+<p>Back to the thought you were holding. Kulhad gets sold. The fund holds 20%, founders and team hold 80%, and the only thing that changes between the columns is the liquidation preference. This is what founders and team take home, in ₹ crore.</p>
+<div class="tw"><table><thead><tr><th scope="col">Sale price (₹ crore)</th><th scope="col">1x non-participating</th><th scope="col">1x participating</th><th scope="col">2x participating</th></tr></thead><tbody><tr><td>60</td><td>40</td><td>32</td><td>16</td></tr><tr><td>100</td><td>80</td><td>64</td><td>48</td></tr><tr><td>300</td><td>240</td><td>224</td><td>208</td></tr></tbody></table></div>
+<p>Look at the first row. In a ₹60 crore sale under 2x participating, the fund takes ₹40 crore off the top and then 20% of the remaining ₹20 crore. That is ₹44 crore out of ₹60 crore, or 73% of the proceeds for a 20% shareholder.</p>
+<p>Now look at the last row. In a big exit the gap narrows to a rounding argument. <b>Liquidation preference barely matters when things go brilliantly. It decides everything when they go just okay.</b> And most exits are just okay.</p>
+<h2>key distinctions</h2>
+<p>The same clause comes in three flavours. Know which one you have been handed.</p>
+<div class="tw"><table><thead><tr><th scope="col">Clause</th><th scope="col">Founder-friendly</th><th scope="col">Common middle</th><th scope="col">Investor-heavy</th></tr></thead><tbody><tr><td>Liquidation preference</td><td>1x non-participating</td><td>1x participating with a cap</td><td>2x or more, participating, no cap</td></tr><tr><td>Anti-dilution</td><td>None, or broad-based weighted average</td><td>Broad-based weighted average</td><td>Full ratchet</td></tr><tr><td>Option pool</td><td>Sized on an 18-month hiring plan</td><td>10% out of pre-money</td><td>15% to 20% out of pre-money</td></tr><tr><td>Board</td><td>Founders hold the majority</td><td>Founders, investor and an independent, balanced</td><td>Investors and their nominees hold the majority</td></tr><tr><td>Reserved matters</td><td>Short list tied to share rights</td><td>Adds budget and debt limits</td><td>Reaches into hiring, pricing and daily operations</td></tr><tr><td>Drag-along</td><td>Needs founder consent and a price floor</td><td>Triggered by an investor majority after a few years</td><td>Any single investor can trigger it, at any price</td></tr><tr><td>Founder vesting</td><td>Credit for time served, acceleration on sale</td><td>Four years with a one-year cliff</td><td>Full reset, with a cheap buyback if you leave</td></tr><tr><td>Exclusivity</td><td>30 days</td><td>45 to 60 days</td><td>90 days or more</td></tr></tbody></table></div>
+<p><b>Where to spend your negotiating capital:</b> liquidation preference, anti-dilution, the option pool size, and the reserved matters list. Those four move real money and real control.</p>
+<p><b>Where not to:</b> pro rata, information rights, ROFR and tag-along. They are standard, and fighting them mostly signals that you have not done this before.</p>
+<p>One more thing. This is a newsletter and not legal advice. Get a lawyer who does venture deals for a living, and not your uncle’s property lawyer.</p>
+<h2>in short</h2>
+<p>A term sheet is a price and a set of rights. The price is one line, and it is the line everyone quotes. The rights are the other four pages, and they decide who gets paid first, who gets diluted when things wobble, and who can say no.</p>
+<p>So the next time an offer flashes on screen and the handshake gets its background score, enjoy it. Then ask the question the edit never shows: <i>on what terms?</i></p>
+<p><b>The valuation is the trailer. The fine print is the film.</b></p>
+<p>P.S. I now read the terms and conditions on food delivery coupons. Nobody warned me this was a side effect.</p>
+    </div>
+    <p class="next"><span>Read next</span><a href="#pierpoint">Backstage at Pierpoint</a></p>
+  </article>
+
+  <article class="view essay" id="pierpoint" hidden>
+    <a class="back" href="#thesis">← Thesis</a>
+    <p class="eyebrow">Thesis · Finance on screen</p>
+    <h1 tabindex="-1">Backstage at Pierpoint</h1>
+    <p class="sec-note">Ridhi Kawatra · 9 December 2026 · 7 min</p>
+    <div class="prose">
+<p><i>Why Industry feels more real than a show this lurid should.</i></p>
+<p><i>Hello. Spoilers ahead for all four seasons of Industry. If you haven't started it: it follows graduates at a London investment bank, and you should not watch it with your parents.</i></p>
+<h2>Induction</h2>
+<p>Hari Dhar is the hardest-working graduate in the first episode of Industry. He stays at Pierpoint overnight, <a href="https://showsnob.com/2020/11/10/industry-episode-1-recap-induction">naps on the floor of a toilet cubicle</a>, and gets through the day on energy drinks and stimulant pills. When he finds a mistake in a document that has already gone to print, he <a href="https://aiptcomics.com/2020/11/09/industry-episode-1-recap-induction/">goes back to the bathroom</a> to phone the printer and panic. Robert finds him there, dead in a stall.</p>
+<p>This is close to something that happened. In August 2013 Moritz Erhardt, a 21-year-old intern at Bank of America Merrill Lynch in London, was <a href="https://www.pri.org/stories/2013-08-23/bank-america-review-policies-after-death-intern-moritz-erhardt">found dead in the shower</a> at his student accommodation after reportedly working three nights in a row. He had a week of the placement left. The coroner recorded an epileptic seizure and <a href="https://www.nbcnews.com/businessmain/bank-america-intern-died-natural-causes-inquest-2d11642438">said fatigue might have triggered it</a>, or might not have.</p>
+<p>A person fretting in the bathroom is one picture of what Industry does well, which is show the parts of a corporate job that happen out of sight. The first season is full of them. Hari keeps his clothes at the office and dabs make-up under his eyes to hide the bags. Yasmin joins the FX desk and <a href="https://hbowatch.com/?p=64445">can't get past fetching the coffee and the lunch</a>. Harper says nothing in a meeting and is told by Eric afterwards that he has no use for <a href="https://aiptcomics.com/2020/11/16/industry-episode-2-recap-quiet-and-nice/">"quiet and nice"</a>; a couple of episodes later she comes in hungover, makes an error on a trade and spends the day trying to hide it.</p>
+<p>I think this is why the show feels so real. Most finance dramas stay front of house, with the deal and the speech. Industry spends its time on what an analyst is doing behind that, when the client and the managing director aren't looking. Anyone who has been junior in a corporate job will recognise it, trading floor or not.</p>
+<p>The bathroom in particular is deliberate. The Ringer once <a href="https://www.theringer.com/2024/09/16/tv/industry-hbo-season-3-bathroom-scenes">catalogued every bathroom scene</a> in the first three seasons, and Konrad Kay told the writer that "the cubicle has a weirdly spiritual dimension in our show". That is a strange thing to say about a toilet, and I think he's right.</p>
+<h2>Written by the worst salesman at the bank</h2>
+<p>Mickey Down and Konrad Kay <a href="https://www.televisionacademy.com/news/mix/industry-leaders">met at Oxford</a> and both went into banking afterwards. Down was <a href="https://thespectator.com/?p=39594">an intern on an M&amp;A team at Rothschild</a>. Kay sold equities at Morgan Stanley for three years until, as the Royal Television Society <a href="https://www.rts.org.uk/industry">put it</a>, he was sacked for being "the worst salesman the bank had ever seen".</p>
+<p>That CV explains most of the show. Finance on screen is usually told from the corner office. Gordon Gekko and Jordan Belfort have already won, and the feeling you get from them is appetite. Industry is written by two people who sat at the bottom of the org chart and were bad at the job, so the feeling you get is fear.</p>
+<p>Down <a href="https://www.axios.com/hbo-industry-gen-z-spin-finance-workplace-4b767a48-eb77-4098-9754-36ab3462536c.html">told Axios</a> the idea only worked once they chose to write about the people with the least power. The fear they write is the analyst's kind: a wrong number in a pitch book, or the day the bank decides which graduates stay. The show names its first finale after the HR term for that day, "Reduction in Force".</p>
+<p>Kay has said that when he was at Morgan Stanley, the word that kept turning up in the firm's literature was <a href="https://www.wnycstudios.org/podcasts/tnyradiohour/articles/failed-finance-bros-find-success-with-hbos-industry">"meritocracy"</a>. Four seasons of Industry are, among other things, a record of how untrue that word turns out to be for the graduates who start the show.</p>
+<h2>Nobody explains anything</h2>
+<p>When The Big Short needed to explain a financial product, it <a href="https://awardsdaily.com/2021/06/industry-hbo-creators-mickey-down-and-konrad-kay">put Margot Robbie in a bubble bath</a> and had her talk to the camera. Industry never does this. Characters talk about block trades, sales credits, the greenshoe and the hoot, and nobody stops to say what any of it means.</p>
+<p>Down has admitted they could have done more to bring the audience along in the first season. I'm glad they didn't. Not following half of what is said around you, nodding anyway and working it out later is what the first month of any job with its own vocabulary is like, and the show puts you in the graduate's seat.</p>
+<p>There is now a small trade in translation. Den of Geek <a href="https://www.denofgeek.com/?p=956280">publishes glossaries</a>, and two former Morgan Stanley bankers host <a href="https://podcasts.apple.com/us/podcast/id1771026407">a companion podcast</a> that goes through every episode's trades. I can't think of another drama that needs an unofficial glossary and gets one from people who used to do the job.</p>
+<p>Kay <a href="https://www.fastcompany.com/91180139/industry-accurate-investment-banking">told Fast Company</a> the floor has a slang and a rhythm that "you could only write if you've lived it". Even so, the two of them hired consultants to check the trading dialogue, because neither had personally handled details such as who sits on which side of a trade.</p>
+<h2>The hoot works</h2>
+<p>The Pierpoint trading floor is a set in Cardiff, built in what The Spectator <a href="https://thespectator.com/?p=39594">describes</a> as a former electronics factory. The Bloomberg terminals on the desks are real. The production <a href="https://www.fastcompany.com/91180139/industry-accurate-investment-banking">did a deal with Bloomberg</a> to get them, because Down thought a floor without them would look wrong to anyone who had worked on one. Kay says all the technology on set works, including the hoot, the open microphone used for announcements across the floor.</p>
+<p>The sound is built the same way. If the constant drone of the floor puts you on edge, most of all in the season one episode "Sesh", <a href="https://awardsdaily.com/2021/06/industry-hbo-creators-mickey-down-and-konrad-kay">that is deliberate</a>: Down and Kay wanted the room to sound like a real one.</p>
+<p>My favourite detail is who won't talk about it. When Fast Company went looking for people to judge the show's accuracy in 2024, bankers would only do it anonymously, on Reddit and Wall Street Oasis. The people who spoke on the record came from neighbouring trades, among them a former London finance lawyer, and they found it uncomfortably close.</p>
+<h2>Last year's FT</h2>
+<p>Each season takes a story from the financial press and hands it to people in their twenties. Season one had Hari. Season two's biggest client is a hedge fund manager who got rich out of the pandemic. Season three is about Lumi, a green energy company floated by an aristocrat played by Kit Harington, and about ESG investing and <a href="https://www.fastcompany.com/91180139/industry-accurate-investment-banking">the backlash against it</a>.</p>
+<p>Lumi's debts turn out to be misstated and its founder has a shorter lock-up than investors expected. The listing goes badly enough that the hosts of The Wall Street Skinny <a href="https://www.buzzsprout.com/2407972/episodes/17589608-s3e2-smoke-and-mirrors-breakdown-ipo-disasters-greenshoe-and-more">compared it</a> to Facebook's IPO.</p>
+<p>Season four, which <a href="https://www.aol.com/articles/industry-season-5-know-hbo-030000092.html">ran from January to March</a> this year, is the closest the show has come to reporting. Tender is a payments company that started out processing transactions for adult content. When the UK's Online Safety Act (a real law) puts that business at risk, its CFO decides Tender should become a bank. Harper, now running her own fund and looking for companies to short, sends two associates to Ghana, where they find the numbers are invented. It is the juniors who get on the plane, which fits.</p>
+<p>TechCrunch <a href="https://techcrunch.com/?p=3090175">called Wirecard</a> the nearest real match, and the outline is the same. Wirecard was a German payments processor. In June 2020 it <a href="https://www.rappler.com/business/264934-timeline-key-dates-germany-wirecard-fraud-scandal">admitted</a> that €1.9 billion supposedly held at two Philippine banks probably did not exist, and it filed for insolvency within days. Before that, the German regulator had answered critical coverage by <a href="https://www.rappler.com/?p=264874">opening a probe</a> into the short sellers and the Financial Times.</p>
+<p>Industry gives the short seller's part to Harper. The character we have watched lie and betray people for three seasons becomes the one telling the truth about a fraud, and she is doing it for profit. Going by Wirecard, that is roughly how these things come out.</p>
+<h2>What it gets wrong</h2>
+<p>Quite a lot. The finance lawyer Fast Company spoke to said the jargon is accurate but simplified, and that many real trading floors are now just people sitting at computers. I also doubt that anybody at a real bank takes this many drugs and is still trusted with trades that size at 23.</p>
+<p>The creators don't argue with this. Their <a href="https://www.aol.com/entertainment/tv/articles/industry-based-true-story-heres-143000089.html">own description</a> is that the events are heightened and the essence of the world is right.</p>
+<p>I think that undersells it. What Industry gets exactly right is how it feels to be junior and replaceable. The plots around that are exaggerated because a faithful drama about a second-year analyst would be eight hours of someone fixing the alignment on slides.</p>
+<p>The sex and the fraud sell the show. The part I believe is the backstage, down to the lunch run and the person in a toilet cubicle working up the nerve to go back to their desk.</p>
+<h2>Reduction in force</h2>
+<p>HBO <a href="https://au.variety.com/2026/tv/news/industry-renewed-final-season-5-hbo-33554">renewed Industry</a> in February for a fifth season, which will be the last. Season four averaged 1.7 million viewers an episode across US platforms, about 30% ahead of season three at the same point, so it is ending while its audience is still growing.</p>
+<p>The backstage follows the characters up the hierarchy. In season one it is graduates napping in the stalls. By season three it is Henry Muck, a chief executive, <a href="https://www.theringer.com/2024/09/16/tv/industry-hbo-season-3-bathroom-scenes">hiding in the disabled loo</a> on the day his company lists while Yasmin coaxes him out. I find that the most convincing thing in the show. Getting senior makes the mistakes bigger and does nothing for the nerves.</p>
+<p><i>If you work in finance and want to tell me which parts I've got wrong, reply to this email. Anonymously is fine. I gather that's the custom.</i></p>
+    </div>
+    <p class="next"><span>Read next</span><a href="#term-sheet">Anatomy of a Term Sheet: The Valuation Is the Trailer, the Fine Print Is the Film</a></p>
+  </article>
+
+  <section class="home" id="deals">
+    <div class="sec-head">
+      <h2 class="sec">The deal sheet</h2>
+      <p class="sec-note">Mandates I have worked on, with my part in each. Clients unnamed.</p>
+    </div>
+    <div class="cases">
+      <article class="case">
+        <span class="cat">Buy-side M&amp;A · Faber Capital</span>
+        <h3>A €360M consolidation for the world's largest GSSA player</h3>
+        <p><span class="lab">The mandate</span>Exclusive buy-side advisor to a group with €1.7bn+ revenue in 80+ countries, acquiring several targets and raising the capital to do it.</p>
+        <p><span class="lab">My part</span>Built the acquisition model and the IRR and MOIC sensitivities, designed an SPV structure around the constraints of existing PE investors, wrote the investment memorandum and teasers, and ran outreach to about 20 counterparties.</p>
+        <ul class="figs">
+          <li><b>€360M</b><span>enterprise value of the consolidation</span></li>
+          <li><b>€255M+</b><span>raise across mezzanine and senior debt</span></li>
+          <li><b>~6x</b><span>blended EBITDA entry multiple, ~36-month exit</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Sell-side M&amp;A · Faber Capital</span>
+        <h3>Sale of a GCC market-leading industrial distribution platform</h3>
+        <p><span class="lab">The mandate</span>Sell-side advisory on a 30-year-old business operating in three countries, taken to strategic and financial investors.</p>
+        <p><span class="lab">My part</span>Developed the valuation analyses and transaction materials, and wrote the 30-page investment memorandum.</p>
+        <ul class="figs">
+          <li><b>AED 158 mn</b><span>sale value, about USD 43 mn</span></li>
+          <li><b>1,300+</b><span>customers on the platform</span></li>
+          <li><b>2.4x</b><span>revenue growth trajectory</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Debt advisory · Faber Capital</span>
+        <h3>Refinancing frameworks for GCC infrastructure assets</h3>
+        <p><span class="lab">The mandate</span>Advising asset owners on how to refinance in the global institutional debt markets.</p>
+        <p><span class="lab">My part</span>Analysed recent project bond transactions and advised on debt sizing, ratings considerations, investor appetite and execution strategy.</p>
+        <ul class="figs">
+          <li><b>USD 1.6 bn+</b><span>of project bond transactions analysed</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Private equity · TresVista</span>
+        <h3>Exit scenarios for a $400M portfolio asset</h3>
+        <p><span class="lab">The mandate</span>Supporting the investment committee of a $10B mid-market PE fund on a divestment decision.</p>
+        <p><span class="lab">My part</span>Modelled IRR, MoIC and payback across a strategic sale, a secondary buyout and an IPO, working directly with CFOs and controllers.</p>
+        <ul class="figs">
+          <li><b>$400M</b><span>portfolio asset</span></li>
+          <li><b>3 routes</b><span>strategic sale, secondary buyout, IPO</span></li>
+          <li><b>12+</b><span>integrated models built across the fund</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="home" id="experience">
+    <div class="sec-head">
+      <h2 class="sec">Experience</h2>
+      <p class="sec-note">Where the hours went.</p>
+    </div>
+    <ul class="skills xp">
+      <li><span><span class="sk">Faber Capital</span><span class="role">Investment Banking Analyst</span></span><span class="how">M&amp;A, private equity, project finance and fundraising mandates. Financial models, investment memoranda, pitchbooks and investor outreach.</span><span class="when">Oct 2025 to now</span></li>
+      <li><span><span class="sk">TresVista</span><span class="role">PE Research &amp; Investment Analyst</span></span><span class="how">Full investment lifecycle for a $10B mid-market PE fund. 12+ integrated models, 15+ investor decks, and valuation templates that cut model refresh time by 30%.</span><span class="when">Oct 2024 to Aug 2025</span></li>
+      <li><span><span class="sk">iVentures Capital</span><span class="role">Private Wealth, internship</span></span><span class="how">Built portfolios for 20+ HNI clients across equity, debt, PMS and alternatives. ₹10 Cr+ deployed.</span><span class="when">Jul to Oct 2024</span></li>
+      <li><span><span class="sk">Xerox India</span><span class="role">Financial Planning, internship</span></span><span class="how">Revenue and cost reports across 7 product lines for C-suite review.</span><span class="when">Jun to Jul 2023</span></li>
+      <li><span><span class="sk">Meteor Venture</span><span class="role">Investments, internship</span></span><span class="how">Evaluated 12 investment targets on unit economics, positioning and growth drivers.</span><span class="when">Jun to Oct 2022</span></li>
+    </ul>
+  </section>
+
+  <section class="home" id="specials">
+    <div class="sec-head">
+      <h2 class="sec">Selected writing</h2>
+      <p class="sec-note">Four Deja Brew pieces, with the question, the working and the numbers.</p>
+    </div>
+    <div class="cases">
+      <article class="case">
+        <span class="cat">Company analysis · Dec 2026</span>
+        <h3><a href="https://dejabrew.substack.com/p/spicejet-ran-out-of-runway-literally">SpiceJet ran out of runway, literally</a></h3>
+        <p><span class="lab">The question</span>How does an airline go from one in seven Indian flyers to six in a thousand?</p>
+        <p><span class="lab">The working</span>Tracked DGCA traffic, cancellations and schedule approvals month by month, then itemised as much of the creditor stack as court orders and filings allow.</p>
+        <ul class="figs">
+          <li><b>0.6%</b><span>domestic share, Sep 2026 (about 15% in 2019)</span></li>
+          <li><b>₹850 cr</b><span>of dues itemisable, against a ₹4,500 cr estimate</span></li>
+          <li><b>66 → 20</b><span>daily flights in the approved winter schedule</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Benchmarking · Sep 2026</span>
+        <h3><a href="https://dejabrew.substack.com/p/dubai-mall-is-not-just-a-mall">Dubai mall is not just a mall.</a></h3>
+        <p><span class="lab">The question</span>Why does the most-visited mall on the planet rent for a quarter of Fifth Avenue?</p>
+        <p><span class="lab">The working</span>Benchmarked Dubai against other shopping capitals on visitor spend and prime rents, then read Emaar's mall financials to see where the money is made.</p>
+        <ul class="figs">
+          <li><b>111 mn</b><span>visits in 2024</span></li>
+          <li><b>$553</b><span>visitor spend a day, against $301 in Paris</span></li>
+          <li><b>AED 4.7 bn</b><span>EBITDA on AED 5.6 bn of mall revenue</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Unit economics · Sep 2026</span>
+        <h3><a href="https://dejabrew.substack.com/p/the-acai-bowl-takeover-of-galeria">The Açaí Bowl Takeover of Galleria Market</a></h3>
+        <p><span class="lab">The question</span>What is actually inside a ₹624 açaí bowl?</p>
+        <p><span class="lab">The working</span>Priced the bowl against rivals in Mumbai and Bengaluru, ran a sensitivity on the açaí input, and traced supply back to Brazil through USDA data.</p>
+        <ul class="figs">
+          <li><b>₹624</b><span>paid for one bowl in Gurugram</span></li>
+          <li><b>₹120 → ₹60</b><span>the açaí cost line in the bulk-buying case</span></li>
+          <li><b>$1 to $24</b><span>a kilo, the spread in sampled import prices</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Pricing &amp; auctions · Dec 2026</span>
+        <h3><a href="https://dejabrew.substack.com/p/scalped-again-how-india-lost-its">Scalped Again..: How India Lost Its Mind (and Its Money) Over Fred</a></h3>
+        <p><span class="lab">The question</span>Who pockets the gap when a ₹3,500 ticket resells for ₹12,000?</p>
+        <p><span class="lab">The working</span>Compared face value and fees with asks on verified resale platforms and in DMs and WhatsApp groups, then set the gap against India's live events market.</p>
+        <ul class="figs">
+          <li><b>₹3,913</b><span>a GA ticket once fees are added</span></li>
+          <li><b>₹12,000</b><span>the highest informal ask for the same ticket</span></li>
+          <li><b>72 : 1</b><span>logins per ticket in Coldplay's 2024 sale</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="home" id="desk">
+    <div class="sec-head">
+      <h2 class="sec">Off the menu</h2>
+      <p class="sec-note">Recent work from my desk that is not on Substack. Late 2026.</p>
+    </div>
+    <div class="cases three">
+      <article class="case">
+        <span class="cat">Explainer · Venture terms</span>
+        <h3><a href="#term-sheet">Anatomy of a Term Sheet: The Valuation Is the Trailer, the Fine Print Is the Film</a></h3>
+        <p><span class="lab">What it is</span>A clause-by-clause dissection of one funding round for a made-up chai brand, covering economics and control, with the arithmetic founders usually find too late.</p>
+        <ul class="figs">
+          <li><b>₹80 → ₹70 cr</b><span>founders' real pre-money after the option pool shuffle</span></li>
+          <li><b>₹40 v ₹16 cr</b><span>founder take from the same ₹60 cr sale, by liquidation preference</span></li>
+          <li><b>1.8 v 20 lakh</b><span>shares lost in a down round: weighted average against full ratchet</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Essay · Finance on screen</span>
+        <h3><a href="#pierpoint">Backstage at Pierpoint: why Industry feels more real than a show this lurid should</a></h3>
+        <p><span class="lab">What it is</span>An essay on what the HBO drama gets right about being junior in a bank, checked against the reporting and the real cases behind its plots.</p>
+        <ul class="figs">
+          <li><b>4 seasons</b><span>covered, from the graduate intake to the short seller</span></li>
+          <li><b>€1.9 bn</b><span>missing at Wirecard, the nearest real match to season four</span></li>
+          <li><b>1.7 mn</b><span>viewers an episode for season four in the US</span></li>
+        </ul>
+      </article>
+      <article class="case">
+        <span class="cat">Deal document · Series A</span>
+        <h3>Information memorandum for an Indian voice AI platform</h3>
+        <p><span class="lab">What it is</span>The investor-facing document for a primary raise: executive overview, company snapshot, investment rationale and exit routes. Company unnamed here.</p>
+        <ul class="figs">
+          <li class="wide"><span>Series A primary raise</span></li>
+          <li class="wide"><span>Usage-based revenue model, charged per minute</span></li>
+          <li class="wide"><span>Exit by strategic sale or Indian IPO</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="home" id="skills">
+    <div class="sec-head">
+      <h2 class="sec">What the writing shows</h2>
+      <p class="sec-note">Each skill, and the pieces that back it.</p>
+    </div>
+    <ul class="skills">
+      <li><span class="sk">Company analysis</span><span class="how">Reading operating data and filings to explain where a business stands.</span><span class="ev"><a href="https://dejabrew.substack.com/p/spicejet-ran-out-of-runway-literally">SpiceJet</a> · <a href="https://dejabrew.substack.com/p/why-did-you-quit-your-spotify-subscription">Spotify v YouTube</a></span></li>
+      <li><span class="sk">Market sizing</span><span class="how">Putting a number and a growth rate on a category before it is obvious.</span><span class="ev"><a href="https://dejabrew.substack.com/p/espresso-express-how-indias-hottest">Coffee startups</a> · <a href="https://dejabrew.substack.com/p/the-most-goated-market-out-there-a6b">Fitness and protein</a> · <a href="https://dejabrew.substack.com/p/why-the-cupboard-remains-half-empty">Workwear</a> · <a href="https://dejabrew.substack.com/p/beyond-the-boom-new-trends-shaping">Concerts</a></span></li>
+      <li><span class="sk">Unit economics</span><span class="how">Breaking one bowl, or one episode, into where the money comes from and goes.</span><span class="ev"><a href="https://dejabrew.substack.com/p/the-acai-bowl-takeover-of-galeria">Açaí bowls</a> · <a href="https://dejabrew.substack.com/p/indias-got-latent-and-samays-got">India's Got Latent</a></span></li>
+      <li><span class="sk">Pricing &amp; auctions</span><span class="how">How prices form when demand outruns supply, and who captures the gap.</span><span class="ev"><a href="https://dejabrew.substack.com/p/scalped-again-how-india-lost-its">Fred again..</a> · <a href="https://dejabrew.substack.com/p/travis-scott-in-delhi-double-the">Travis Scott</a> · <a href="https://dejabrew.substack.com/p/the-poker-behind-the-paddle-ipls">IPL auction</a></span></li>
+      <li><span class="sk">Benchmarking</span><span class="how">Lining cities and countries up on the same metric to see what is unusual.</span><span class="ev"><a href="https://dejabrew.substack.com/p/dubai-mall-is-not-just-a-mall">Dubai Mall</a> · <a href="https://dejabrew.substack.com/p/from-matcha-in-manhattan-to-masala">Global spending</a></span></li>
+      <li><span class="sk">Field notes</span><span class="how">Going there and asking: interviews, rooms and first-hand observation.</span><span class="ev"><a href="https://dejabrew.substack.com/p/not-emily-in-paris-more-like-an-analyst">Eleven days in DIFC</a> · <a href="https://dejabrew.substack.com/p/can-hyrox-sustain-indias-host-cities">HYROX runners</a> · <a href="https://dejabrew.substack.com/p/the-rise-of-the-gcc-when-serving">Gurgaon's GCCs</a></span></li>
+      <li><span class="sk">Macro</span><span class="how">Turning currency and policy moves into what they cost at the till.</span><span class="ev"><a href="https://dejabrew.substack.com/p/why-your-jordans-will-soar">The rupee and your Jordans</a> · <a href="https://dejabrew.substack.com/p/happy-new-fiscal-year-tariffs-toys">2025 in review</a></span></li>
+    </ul>
+  </section>
+
+  <section class="home" id="menu">
+    <div class="sec-head">
+      <h2 class="sec">The ledger</h2>
+      <p class="sec-note">Every piece I have a byline on. Shot size is how long it runs.</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter pieces by method"></div>
+    <div class="ledger-head" aria-hidden="true"><span>Date</span><span>Entry</span><span>Shot</span><span>Minutes</span></div>
+    <ul class="ledger" id="ledger"></ul>
+    <div class="ledger-foot mono"><span id="foot-count">20 entries</span><span id="foot-mins"></span></div>
+  </section>
+
+  <section class="home" id="ventures">
+    <div class="sec-head">
+      <h2 class="sec">Side orders</h2>
+      <p class="sec-note">Things I started or advise, and the paperwork.</p>
+    </div>
+    <ul class="skills xp">
+      <li><span><span class="sk">Deja Brew</span><span class="role">Founder</span></span><span class="how">A coffee brand and newsletter blending finance culture with F&amp;B. Took it from concept to market and tested demand at D2C and WeWork events.</span><span class="when">Brand &amp; newsletter</span></li>
+      <li><span><span class="sk">finbro.club</span><span class="role">Founder</span></span><span class="how">An invite-only forum for finance professionals across banking, PE/VC and markets. 200+ vetted members.</span><span class="when">Community</span></li>
+      <li><span><span class="sk">Sostensible Advisors</span><span class="role">Advisor</span></span><span class="how">Venture debt advisory. Scouted and evaluated early-stage startups for 5+ investment opportunities.</span><span class="when">Advisory</span></li>
+    </ul>
+    <ul class="creds" aria-label="Education, certifications and awards">
+      <li>B.Com (Hons), SGTB Khalsa College, University of Delhi · ranked 2nd of 187</li>
+      <li>CFA Level 1 candidate</li>
+      <li>FMVA, Corporate Finance Institute</li>
+      <li>NISM V-A and XV</li>
+      <li>NCFM Investment Analysis &amp; Portfolio Management</li>
+      <li>EY Next Gen Women, top 120</li>
+      <li>Harvard Impact Challenge finalist</li>
+      <li>LSR Investonomics, second place</li>
+    </ul>
+  </section>
+
+  <section class="home" id="about">
+    <div class="sec-head">
+      <h2 class="sec">About</h2>
+      <p class="sec-note">Statement of position, unaudited.</p>
+    </div>
+    <div class="about">
+      <div>
+        <p class="big">I follow the money through the things people queue for.</p>
+        <p>By day I am an investment banking analyst at Faber Capital, building models and memoranda for deals across the GCC. Deja Brew is the public half of the same habit: I pick something people are spending on, find the numbers, and write up what they say.</p>
+        <p>I would rather show the working than describe it, so this page is a ledger. The deal work is described without client names. The writing you can open and check, including two longer essays on the <a href="#thesis">Thesis</a> page.</p>
+        <p class="mono" style="font-size:14px">Ridhi Kawatra<br>Economics &amp; Finance × Pop Culture</p>
+      </div>
+      <div class="bs" aria-label="Balance sheet">
+        <h3>Assets</h3>
+        <div class="row"><span>Pieces published</span><span id="bs-issues">20</span></div>
+        <div class="row"><span>Words on the books</span><span id="bs-words"></span></div>
+        <div class="row"><span>Written solo</span><span id="bs-solo"></span></div>
+        <div class="row"><span>Longest piece</span><span id="bs-long"></span></div>
+        <div class="row"><span>Methods on tap</span><span id="bs-topics">7</span></div>
+        <h3 class="liab">Liabilities</h3>
+        <div class="row"><span>Coffee consumed in production</span><span class="neg">(ongoing)</span></div>
+        <div class="row"><span>Cost to read</span><span class="neg">(₹0.00)</span></div>
+        <div class="row total"><span>Net reading time</span><span id="bs-mins"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <h2>The next entry is already brewing.</h2>
+      <a class="btn" href="https://www.linkedin.com/in/ridhi-kawatra">Get in touch on LinkedIn</a>
+    </div>
+    <div class="links">
+      <a href="mailto:ridhikawatra.work@gmail.com"><span>Email</span><span>ridhikawatra.work@gmail.com</span></a>
+      <a href="https://www.linkedin.com/in/ridhi-kawatra"><span>LinkedIn</span><span>linkedin.com/in/ridhi-kawatra</span></a>
+      <a href="https://dejabrew.substack.com/"><span>Deja Brew</span><span>dejabrew.substack.com</span></a>
+      <a href="https://dejabrew.substack.com/archive"><span>Full archive</span><span>/archive</span></a>
+      <a href="https://dejabrew.substack.com/about"><span>About the newsletter</span><span>/about</span></a>
+    </div>
+    <p class="fine">Finspresso. Reading times assume 225 words a minute. Single shot: under 1,000 words. Double: 1,000 to 1,999. Triple: 2,000 and up.</p>
+  </footer>
+</div>
+
+<script>
+// Pieces with Ridhi Kawatra's byline: [date, title, subtitle, slug, words, method, co-authors]
+const ISSUES = [
+  ["2026-12-07", "SpiceJet ran out of runway, literally", "The budget pioneer that survived Marans, a fuel cut-off, the 737 MAX and COVID has finally run out of runway.", "spicejet-ran-out-of-runway-literally", 1504, "Company analysis"],
+  ["2026-12-04", "Scalped Again..: How India Lost Its Mind (and Its Money) Over Fred", "India sold out five Fred again.. shows in minutes, and the resale market is now asking 3x for a GA ticket.", "scalped-again-how-india-lost-its", 1838, "Pricing & auctions"],
+  ["2026-10-26", "Not Emily in Paris. More Like an Analyst in Dubai.", "Lost in DIFC: an analyst’s guide to keeping a straight face in rooms worth billions.", "not-emily-in-paris-more-like-an-analyst", 2339, "Field notes"],
+  ["2026-09-28", "The Açaí Bowl Takeover of Galleria Market", "Jamun walked so açaí could charge ₹624.", "the-acai-bowl-takeover-of-galeria", 1989, "Unit economics"],
+  ["2026-09-20", "Dubai mall is not just a mall.", "Consumerism lessons from the New York of the east.", "dubai-mall-is-not-just-a-mall", 2309, "Benchmarking"],
+  ["2026-07-19", "The Rise of the GCC: When serving “Global” clients became the Ultimate GenZ Work Life Flex", "Where ‘I serve US clients’ hits different than ‘I made partner.’", "the-rise-of-the-gcc-when-serving", 1030, "Field notes"],
+  ["2026-06-21", "India’s Got Latent and Samay’s Got the Latent Profits", "Memberships, brands, ads and a Netflix deal: how one show’s money flows.", "indias-got-latent-and-samays-got", 1153, "Unit economics"],
+  ["2026-06-14", "Why the Cupboard Remains Half-Empty: the Indian Workwear dilemma", "A career that reflects India’s soaring ambitions, and a wardrobe that doesn’t.", "why-the-cupboard-remains-half-empty", 730, "Market sizing"],
+  ["2026-03-22", "The most G(OAT)ed market out there right now", "Fitness, protein and weight-loss drugs: sizing India’s health spend from courtside in Gurgaon.", "the-most-goated-market-out-there-a6b", 930, "Market sizing"],
+  ["2025-12-28", "Happy new Fiscal year: Tariffs, Toys, and Terminal All-Nighters", "An ode to 2025 and a foreword to a 2026 full of growth and optimistic yields.", "happy-new-fiscal-year-tariffs-toys", 1086, "Macro"],
+  ["2025-10-15", "Travis Scott in Delhi: Double the Rage, Double the Resale Drama", "Why scalping that works in the US flopped at Jawaharlal Nehru Stadium.", "travis-scott-in-delhi-double-the", 1548, "Pricing & auctions"],
+  ["2025-09-18", "Can HYROX Sustain India’s Host Cities and ‘Lift’ Their GDP?", "Inside Hyrox’s hustle, with pro runners Jyotiraditya and Krish of Bhag Club.", "can-hyrox-sustain-indias-host-cities", 1152, "Field notes"],
+  ["2025-09-01", "Espresso Express: How India’s Hottest Startups Are Frothing Up a Storm in 2025", "First Coffee, Subko and drnk take on the giants in a ₹10,000 crore coffee market.", "espresso-express-how-indias-hottest", 937, "Market sizing"],
+  ["2025-08-11", "Why did you quit your Spotify subscription for YouTube?", "The numbers and user sentiment behind the pivot to YouTube Music and Apple Music.", "why-did-you-quit-your-spotify-subscription", 1595, "Company analysis"],
+  ["2025-07-09", "From Matcha in Manhattan to Masala Chai in Mumbai: The Global Spending Olympics", "Every economy has its powerhouses, the ones who keep the global cash register ringing.", "from-matcha-in-manhattan-to-masala", 1322, "Benchmarking"],
+  ["2025-05-06", "The Poker Behind the Paddle: IPL’s Game of Bluff and Bid", "Behind every paddle raised is planning, number-crunching, nerve and some poker skill.", "the-poker-behind-the-paddle-ipls", 4042, "Pricing & auctions", "Akshat Gupta"],
+  ["2025-02-10", "Beyond the Boom: New Trends Shaping India’s FOMO driven Concert Economy", "Rising incomes, social media hype and an evolving entertainment culture.", "beyond-the-boom-new-trends-shaping", 1625, "Market sizing", "Akshat Gupta"],
+  ["2025-01-20", "Why Your Jordans Will Soar!", "Rupee on the ropes: battling the dollar’s dominance.", "why-your-jordans-will-soar", 1905, "Macro", "Ankita Kushwah and Rinki Kumari"]
+];
+// Tape items: each figure is taken from the piece it names.
+const TAPE = [
+  ["AÇAÍ", "₹624 a bowl"], ["FRED", "GA resale 3x"], ["SPICEJET", "share 15% → 0.6%"],
+  ["DUBAI MALL", "111 mn visits"], ["COFFEE", "₹10,000 cr market"], ["DIFC", "10,018 companies"],
+  ["TRAVIS", "2 nights in Delhi"], ["LEDGER", ISSUES.length + " pieces published"]
+];
+
+const WPM = 225;
+const mins = w => Math.max(1, Math.round(w / WPM));
+const shot = w => w < 1000 ? ["Single", 1] : w < 2000 ? ["Double", 2] : ["Triple", 3];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtDate = d => { const [y, m, dd] = d.split("-"); return `${dd} ${MONTHS[+m - 1]} ${y.slice(2)}`; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const $ = id => document.getElementById(id);
+
+// tape (duplicated once so the loop is seamless)
+const tape = $("tape");
+for (let pass = 0; pass < 2; pass++) for (const [sym, txt] of TAPE) {
+  const s = el("span"); if (pass) s.setAttribute("aria-hidden", "true");
+  s.append(el("b", "", sym), " " + txt); tape.append(s);
+}
+
+// ledger
+const ledger = $("ledger");
+function draw(topic) {
+  ledger.textContent = "";
+  const rows = ISSUES.filter(i => topic === "All" || i[5] === topic);
+  let total = 0;
+  for (const [date, title, sub, slug, words, cat, co] of rows) {
+    const [name, n] = shot(words); total += mins(words);
+    const li = el("li", "entry-li");
+    const a = el("a", "entry"); a.href = `https://dejabrew.substack.com/p/${slug}`;
+    const what = el("span", "what");
+    what.append(el("span", "cat", cat), el("span", "title", title), el("span", "sub", sub));
+    if (co) what.append(el("span", "with", "Co-written with " + co));
+    const sh = el("span", "shot"); sh.append(el("span", "beans", "●".repeat(n) + "○".repeat(3 - n)), " " + name);
+    a.append(el("span", "date", fmtDate(date)), what, sh, el("span", "mins", mins(words) + " min"));
+    li.append(a); ledger.append(li);
+  }
+  $("foot-count").textContent = rows.length + (rows.length === 1 ? " entry" : " entries");
+  $("foot-mins").textContent = "Total " + total + " min";
+}
+const topics = ["All", ...new Set(ISSUES.map(i => i[5]))];
+const filters = $("filters");
+for (const t of topics) {
+  const b = el("button", "chip", t); b.type = "button"; b.id = "chip-" + t.toLowerCase().replace(/[^a-z]+/g, "-");
+  b.setAttribute("aria-pressed", t === "All");
+  b.append(el("span", "n", String(t === "All" ? ISSUES.length : ISSUES.filter(i => i[5] === t).length)));
+  b.addEventListener("click", () => {
+    for (const c of filters.children) c.setAttribute("aria-pressed", c === b);
+    draw(t);
+  });
+  filters.append(b);
+}
+draw("All");
+
+// receipt + balance sheet, all computed from the ledger
+const L = ISSUES[0], first = ISSUES[ISSUES.length - 1];
+$("latest-link").textContent = L[1]; $("latest-link").href = `https://dejabrew.substack.com/p/${L[3]}`;
+const words = ISSUES.reduce((s, i) => s + i[4], 0).toLocaleString("en-IN");
+const solo = ISSUES.filter(i => !i[6]).length;
+$("r-pieces").textContent = $("bs-issues").textContent = ISSUES.length;
+$("r-solo").textContent = $("bs-solo").textContent = solo;
+$("r-words").textContent = $("bs-words").textContent = words;
+$("r-since").textContent = fmtDate(first[0]);
+$("bs-long").textContent = Math.max(...ISSUES.map(i => i[4])).toLocaleString("en-IN") + " words";
+$("bs-topics").textContent = topics.length - 1;
+$("bs-mins").textContent = ISSUES.reduce((s, i) => s + mins(i[4]), 0) + " min";
+
+// Thesis and the two essays are views on the hash; any other hash is a place on the home view
+const VIEWS = ["thesis", "term-sheet", "pierpoint"];
+function route(first) {
+  const id = location.hash.slice(1), was = document.body.dataset.view, view = VIEWS.includes(id) ? id : null;
+  if (view) document.body.dataset.view = view; else delete document.body.dataset.view;
+  for (const v of VIEWS) $(v).hidden = v !== view;
+  if (view) {
+    scrollTo({ top: 0, behavior: "instant" });
+    if (first !== true) $(view).querySelector("h1").focus({ preventScroll: true });
+  } else if (was) {
+    const target = id && $(id);
+    if (target) target.scrollIntoView({ behavior: "instant" }); else scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+addEventListener("hashchange", route);
+route(true);
+</script>
+</body>
+</html>
